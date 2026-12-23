@@ -6510,6 +6510,30 @@ a.profile-menu-item {
   margin-bottom: 14px;
 }
 
+.oauth-google-slot {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.oauth-gis-host {
+  width: 100%;
+  display: none;
+  justify-content: center;
+  min-height: 40px;
+}
+
+.oauth-gis-host.ready {
+  display: flex;
+}
+
+.oauth-gis-host > div,
+.oauth-gis-host iframe {
+  margin: 0 auto !important;
+  border-radius: 10px;
+}
+
 .oauth-btn {
   display: inline-flex;
   align-items: center;

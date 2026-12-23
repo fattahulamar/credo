@@ -1,5 +1,8 @@
 const CREDO_CONTACT_EMAIL = "admin@credo.web.id";
 const CREDO_TRAKTEER_URL = "https://trakteer.id/credo/tip";
+const CREDO_GOOGLE_CLIENT_ID = "141301353144-3rsd0efclqp0tdj6ipegos8migencp98.apps.googleusercontent.com";
+let GOOGLE_GIS_RAW_NONCE = "";
+let GOOGLE_GIS_INIT_PROMISE = null;
 
 const ICONS = {
   home: `<svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>`,
@@ -12821,10 +12824,13 @@ function renderAuthModal() {
     </div>
 
     <div class="oauth-btn-stack">
-      <button type="button" id="oauthGoogleBtn" class="oauth-btn" onclick="signInWithOAuthProvider('google')">
-        ${googleBrandSvg}
-        <span>${tr("Lanjutkan dengan Google", "Continue with Google")}</span>
-      </button>
+      <div class="oauth-google-slot" id="googleGisSlot">
+        <div id="googleGisButtonHost" class="oauth-gis-host" aria-label="${tr("Lanjutkan dengan Google", "Continue with Google")}"></div>
+        <button type="button" id="oauthGoogleBtn" class="oauth-btn" onclick="signInWithOAuthProvider('google')">
+          ${googleBrandSvg}
+          <span>${tr("Lanjutkan dengan Google", "Continue with Google")}</span>
+        </button>
+      </div>
       <button type="button" id="oauthGithubBtn" class="oauth-btn" onclick="signInWithOAuthProvider('github')">
         ${githubBrandSvg}
         <span>${tr("Lanjutkan dengan GitHub", "Continue with GitHub")}</span>
@@ -12881,6 +12887,7 @@ function renderAuthModal() {
     </div>
   `;
   hydrateIcons();
+  requestAnimationFrame(() => mountGoogleGisButton());
 }
 
 function translateAuthError(err) {
@@ -12922,6 +12929,100 @@ function translateAuthError(err) {
     );
   }
   return err?.message || tr("Gagal autentikasi. Coba lagi sebentar.", "Authentication failed. Please try again.");
+}
+
+async function generateGoogleNoncePair() {
+  const bytes = new Uint8Array(16);
+  window.crypto.getRandomValues(bytes);
+  const rawNonce = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  const digest = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(rawNonce));
+  const hashedNonce = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+  return { rawNonce, hashedNonce };
+}
+
+async function handleGoogleCredentialResponse(response) {
+  if (!SB || !response?.credential) {
+    toast(tr("Gagal menerima token dari Google. Coba lagi.", "Failed to receive Google sign-in token. Please try again."));
+    return;
+  }
+  const notice = document.getElementById("authNoticeMsg");
+  if (notice) notice.textContent = tr("Memverifikasi akun Google...", "Verifying Google account...");
+  startGlobalLoading();
+  try {
+    const rawNonce = GOOGLE_GIS_RAW_NONCE;
+    const { data, error } = await SB.auth.signInWithIdToken({
+      provider: "google",
+      token: response.credential,
+      nonce: rawNonce || undefined,
+    });
+    if (error) throw error;
+    if (data?.user) {
+      await ensureProfileRow(data.user);
+    }
+    await syncSupabaseData();
+    closeModal("authModal");
+    toast(tr("Berhasil masuk dengan Google!", "Signed in with Google!"));
+    renderApp();
+  } catch (err) {
+    const msg = translateAuthError(err);
+    if (notice) notice.textContent = msg;
+    toast(msg);
+  } finally {
+    stopGlobalLoading();
+    GOOGLE_GIS_RAW_NONCE = "";
+  }
+}
+
+function mountGoogleGisButton(attempt = 0) {
+  const host = document.getElementById("googleGisButtonHost");
+  const fallbackBtn = document.getElementById("oauthGoogleBtn");
+  if (!host || !CREDO_GOOGLE_CLIENT_ID || !window.crypto?.subtle) return;
+
+  if (!window.google?.accounts?.id) {
+    if (attempt < 12) {
+      setTimeout(() => mountGoogleGisButton(attempt + 1), 250);
+    }
+    return;
+  }
+
+  generateGoogleNoncePair()
+    .then(({ rawNonce, hashedNonce }) => {
+      const liveHost = document.getElementById("googleGisButtonHost");
+      if (!liveHost) return;
+      GOOGLE_GIS_RAW_NONCE = rawNonce;
+      const isDark = (document.documentElement.getAttribute("data-theme") || "dark") === "dark";
+      const measured = liveHost.parentElement?.clientWidth || 0;
+      const fallbackWidth = window.innerWidth < 460 ? Math.max(240, window.innerWidth - 76) : 368;
+      const slotWidth = Math.min(400, Math.max(240, Math.floor(measured || fallbackWidth)));
+
+      window.google.accounts.id.initialize({
+        client_id: CREDO_GOOGLE_CLIENT_ID,
+        callback: handleGoogleCredentialResponse,
+        nonce: hashedNonce,
+        use_fedcm_for_prompt: true,
+        ux_mode: "popup",
+      });
+
+      liveHost.innerHTML = "";
+      window.google.accounts.id.renderButton(liveHost, {
+        type: "standard",
+        theme: isDark ? "filled_black" : "outline",
+        size: "large",
+        text: "continue_with",
+        shape: "rectangular",
+        logo_alignment: "center",
+        width: slotWidth,
+        locale: isEn() ? "en" : "id",
+      });
+
+      if (fallbackBtn) {
+        fallbackBtn.style.display = "none";
+      }
+      liveHost.classList.add("ready");
+    })
+    .catch(() => {
+      // Keep fallback OAuth redirect button visible cleanly
+    });
 }
 
 async function signInWithOAuthProvider(provider) {
