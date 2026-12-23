@@ -9,7 +9,7 @@ Setiap kali bot berjalan, bot **WAJIB membaca file ini terlebih dahulu** agar:
 ---
 
 ## 1. Identitas & Latar Belakang Founder (Bahan Cerita Asli)
-- **Akun Threads aktif:** `@famarhaa` (`https://www.threads.com/@famarhaa`)
+- **Akun Threads aktif (WAJIB):** `@usecredo_` (`https://www.threads.com/@usecredo_`) — **JANGAN pernah posting ke akun pribadi `@famarhaa` lagi!** Selalu pastikan akun yang login/aktif di Threads adalah **`@usecredo_`** sebelum membuat atau menjadwalkan utas.
 - **Produk:** **credo\*** (`https://credo.web.id`) — platform web portofolio visual, **AI Diary** (catat progres harian privat lalu dirangkum jadi Daily Log & Streak), pemisahan Showcase **Profesional vs Non-Profesional**, **Archetype + rekomendasi pekerjaan (Career Fit)**, dan **1-klik Export CV ramah ATS**.
 - **Asal mula keresahan founder:**
   - Usia 30 baru sadar telat 10 tahun membangun portofolio.
