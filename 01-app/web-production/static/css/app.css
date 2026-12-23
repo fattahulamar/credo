@@ -6653,6 +6653,210 @@ a.profile-menu-item {
   }
 }
 
+/* ==================== v47: ATS SCORE, EN CV TOGGLE, DUMMY PROJECT & RECRUITER VIEW ==================== */
+.cv-ats-score-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 14px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(167, 75, 49, 0.28);
+  background: var(--bg-elevated);
+}
+
+.cv-ats-score-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cv-ats-score-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  border: 2px solid var(--accent-text);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  flex-shrink: 0;
+}
+
+.cv-ats-score-badge strong {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.cv-ats-score-badge span {
+  font-size: 9.5px;
+  font-weight: 700;
+  opacity: 0.85;
+  margin-top: 2px;
+}
+
+.cv-ats-bar-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border-subtle);
+  overflow: hidden;
+  margin-top: 5px;
+}
+
+.cv-ats-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent-text);
+  transition: width 0.25s ease;
+}
+
+.cv-ats-checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+}
+
+.cv-ats-check-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.cv-ats-check-item.ok {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.cv-ats-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.cv-ats-check-item.ok .cv-ats-dot {
+  background: #22C55E;
+}
+
+.cv-ats-tip {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.cv-lang-switch-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.work-type-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.work-type-pill {
+  flex: 1;
+  min-width: 140px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.work-type-pill.active {
+  border-color: rgba(167, 75, 49, 0.55);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.project-idea-box {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--border-subtle);
+  background: var(--bg-elevated);
+}
+
+.project-idea-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.project-idea-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.project-idea-chip:hover {
+  border-color: rgba(167, 75, 49, 0.45);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.bento-dummy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(20, 18, 16, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #FDFBF7;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  backdrop-filter: blur(6px);
+}
+
+.recruiter-view-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(167, 75, 49, 0.35);
+  background: var(--accent-soft);
+  font-size: 12.5px;
+  color: var(--text-primary);
+}
+
+@media (max-width: 640px) {
+  .cv-ats-checks {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 640px) {
   .comment-replies {
     margin-left: 10px;

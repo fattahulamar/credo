@@ -616,6 +616,8 @@ if ($mode === 'weekly_recap') {
     $rawEntries = $inputData['entries'] ?? [];
     $rawSummary = mb_substr(trim((string)($inputData['summary'] ?? '')), 0, 1200);
     $targetRole = mb_substr(trim((string)($inputData['target_role'] ?? '')), 0, 120);
+    $cvLangRaw = strtolower(trim((string)($inputData['cv_lang'] ?? $lang)));
+    $cvIsEn = ($cvLangRaw === 'en');
     if (!is_array($rawEntries) || (count($rawEntries) === 0 && $rawSummary === '')) {
         http_response_code(400);
         echo json_encode(['error' => $isEn ? 'Select at least one experience or write a summary to polish.' : 'Pilih minimal satu pengalaman atau isi ringkasan profil untuk dipoles AI.']);
@@ -638,10 +640,10 @@ if ($mode === 'weekly_recap') {
         'entries' => $cleanEntries,
     ], JSON_UNESCAPED_UNICODE);
 
-    if ($isEn) {
-        $promptInput = "Polish this draft CV for {$firstName} into crisp, ATS-friendly professional English:\n" . $payloadText;
-        $systemInstruction = "You are credo* AI, an ATS-friendly executive resume editor. "
-            . "Rewrite the candidate's professional summary and each work/project entry into sharp, credible, action-verb-led CV prose in natural professional English. "
+    if ($cvIsEn) {
+        $promptInput = "Translate (if Indonesian) and polish this draft CV for {$firstName} into crisp, ATS-friendly professional English:\n" . $payloadText;
+        $systemInstruction = "You are credo* AI, an ATS-friendly executive resume editor and translator. "
+            . "Rewrite and accurately translate (if the source is Indonesian) the candidate's professional summary, target_role/headline, and each work/project entry into sharp, credible, action-verb-led CV prose in natural professional English. "
             . "CRITICAL TRUTHFULNESS RULES:\n"
             . "1. NEVER invent metrics, percentages, revenue numbers, tools, companies, or achievements not present in the original text.\n"
             . "2. Keep every original entry's exact 'id' unchanged so the UI maps updates reliably.\n"

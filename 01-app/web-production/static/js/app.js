@@ -913,6 +913,9 @@ const UI = {
   activeShowcaseSubCategory: null,
   manageShowcaseMode: false,
   editingShowcaseCoverUrl: "",
+  recruiterView: false,
+  modalWorkType: "real",
+  showProjectIdeaPicker: false,
   editingShowcaseCoverReset: false,
   quickBentoCoverTargetId: "",
   activeCertCategory: null,
@@ -1483,6 +1486,108 @@ function getExperienceMeta(item) {
     company: String(found.company || "").trim(),
     period: String(found.period || "").trim(),
   };
+}
+
+function getWorkTypeMeta(item) {
+  if (!item) return "real";
+  const arr = Array.isArray(item.media_items) ? item.media_items : [];
+  const found = arr.find((m) => m && typeof m === "object" && m.type === "work_type");
+  return found?.value === "dummy" ? "dummy" : "real";
+}
+
+const MINI_PROJECT_IDEAS = [
+  {
+    key: "marketing",
+    label: "Marketing",
+    category: "Bisnis & Startup",
+    sub: "Strategi Marketing",
+    title: "Case Study: Audit & Strategi Konten Instagram Brand Lokal",
+    story: "Masalah: Engagement akun brand lokal stagnan karena konten terlalu fokus jualan.\nLangkah: Menganalisis 15 postingan kompetitor, menyusun 3 pilar konten, dan membuat kalender konten 30 hari lengkap dengan hook & KPI.\nHasil/Pelajaran: Siap dipresentasikan sebagai contoh nyata pola pikir strategis untuk posisi Digital Marketing / Social Media.",
+  },
+  {
+    key: "admin_hr",
+    label: "Admin & HR",
+    category: "Keuangan & Produktivitas",
+    sub: "Otomasi Kerja",
+    title: "Dummy Project: Sistem Rekap Data & Template Onboarding Karyawan",
+    story: "Masalah: Proses onboarding karyawan baru dan rekap absensi manual rawan tercecer.\nLangkah: Merancang checklist onboarding 30 hari di spreadsheet/Notion dan membuat formula rekap otomatis mingguan.\nHasil/Pelajaran: Menunjukkan kerapian administrasi, ketelitian data, dan inisiatif membuat alur kerja lebih efisien.",
+  },
+  {
+    key: "va",
+    label: "Virtual Assistant",
+    category: "Keuangan & Produktivitas",
+    sub: "Manajemen Waktu",
+    title: "Dummy Project: Sistem Manajemen Kalender, Email & Travel Itinerary Eksekutif",
+    story: "Masalah: Klien sibuk sering bentrok jadwal dan kewalahan menyortir email penting.\nLangkah: Menyusun SOP pelabelan email prioritas, simulasi jadwal rapat mingguan lintas zona waktu, dan 1 contoh travel itinerary rapi.\nHasil/Pelajaran: Membuktikan kemampuan komunikasi, prioritisasi tugas, dan ketelitian kerja jarak jauh.",
+  },
+  {
+    key: "finance",
+    label: "Finance",
+    category: "Keuangan & Produktivitas",
+    sub: "Budgeting",
+    title: "Case Study: Template Budgeting Bulanan & Analisis Arus Kas UMKM",
+    story: "Masalah: Banyak usaha kecil sulit membedakan omzet dan laba bersih bulanan.\nLangkah: Membuat template pencatatan pemasukan/pengeluaran, kategori biaya tetap vs variabel, serta ringkasan rasio profit sederhana.\nHasil/Pelajaran: Melatih analisis angka praktis dan penyajian laporan keuangan yang mudah dipahami non-keuangan.",
+  },
+  {
+    key: "edu",
+    label: "Guru & Edukasi",
+    category: "Akademik & Riset",
+    sub: "Presentasi & Seminar",
+    title: "Dummy Project: Rancangan Modul Ajar & Kuis Interaktif 1 Pertemuan",
+    story: "Masalah: Materi pelajaran sulit dipahami siswa ketika hanya disampaikan lewat ceramah satu arah.\nLangkah: Menyusun tujuan pembelajaran terukur, skenario diskusi 45 menit, contoh visual sederhana, dan 5 soal evaluasi.\nHasil/Pelajaran: Menunjukkan kemampuan menyederhanakan konsep sulit menjadi pengalaman belajar yang menyenangkan.",
+  },
+  {
+    key: "data",
+    label: "Data & AI",
+    category: "Data & AI",
+    sub: "Visualisasi Data",
+    title: "Case Study: Eksplorasi Dataset Publik & Dashboard Insight 1 Halaman",
+    story: "Masalah: Data mentah sulit diterjemahkan menjadi keputusan cepat oleh tim bisnis.\nLangkah: Membersihkan dataset publik, menghitung 3 metrik utama, dan merangkum temuan visual beserta 2 rekomendasi tindakan.\nHasil/Pelajaran: Melatih data cleaning, visualisasi, dan kemampuan storytelling berbasis data.",
+  },
+  {
+    key: "uiux",
+    label: "UI/UX & Web",
+    category: "Product Design (UI/UX)",
+    sub: "Case Study",
+    title: "Case Study: Redesign Alur Checkout 1 Aplikasi Harian",
+    story: "Masalah: Alur checkout terasa membingungkan dan banyak langkah berulang.\nLangkah: Memetakan user flow saat ini, mengidentifikasi 3 titik gesekan, lalu merancang wireframe solusi yang lebih ringkas.\nHasil/Pelajaran: Membuktikan empati terhadap pengguna dan cara mengambil keputusan desain berbasis alasan jelas.",
+  },
+];
+
+function applyMiniProjectIdea(key) {
+  const idea = MINI_PROJECT_IDEAS.find((x) => x.key === key);
+  if (!idea) return;
+  UI.modalWorkType = "dummy";
+  UI.showProjectIdeaPicker = false;
+  const titleEl = document.getElementById("upTitle");
+  const storyEl = document.getElementById("upStory");
+  const catEl = document.getElementById("upCategory");
+  if (titleEl) titleEl.value = idea.title;
+  if (storyEl) storyEl.value = idea.story;
+  if (catEl) {
+    catEl.value = idea.category;
+    onUploadCategoryChange();
+    if (idea.sub) addSubPick("up", idea.sub);
+  }
+  document.querySelectorAll(".work-type-pill").forEach((el) => {
+    el.classList.toggle("active", el.getAttribute("data-work-type") === "dummy");
+  });
+  const wrap = document.getElementById("projectIdeaPickerWrap");
+  if (wrap) wrap.style.display = "none";
+  toast(tr(`Template "${idea.label}" dimuat — sesuaikan dengan gayamu sendiri!`, `"${idea.label}" template loaded — customize it in your own words!`));
+}
+
+function setModalWorkType(val) {
+  UI.modalWorkType = val === "dummy" ? "dummy" : "real";
+  document.querySelectorAll(".work-type-pill").forEach((el) => {
+    el.classList.toggle("active", el.getAttribute("data-work-type") === UI.modalWorkType);
+  });
+}
+
+function toggleProjectIdeaPicker() {
+  UI.showProjectIdeaPicker = !UI.showProjectIdeaPicker;
+  const wrap = document.getElementById("projectIdeaPickerWrap");
+  if (wrap) wrap.style.display = UI.showProjectIdeaPicker ? "block" : "none";
 }
 
 function makeCompanyMonogram(company, role) {
@@ -5701,7 +5806,10 @@ async function saveShowcaseToSupabase({
       cleanFiles.push(norm);
     });
   }
-  const allPackedItems = [...cleanMedia, ...cleanFiles];
+  const workTypeMeta = Array.isArray(media_items)
+    ? media_items.find((m) => m && typeof m === "object" && m.type === "work_type" && m.value === "dummy")
+    : null;
+  const allPackedItems = [...cleanMedia, ...cleanFiles, ...(workTypeMeta ? [{ type: "work_type", value: "dummy" }] : [])];
 
   const primaryImage = cleanMedia.find((m) => m.type === "image")?.url || "";
   const primaryVideo = cleanMedia.find((m) => m.type === "video")?.url || "";
@@ -6157,6 +6265,14 @@ function renderProfile() {
     }
 
     <section class="card profile-hero">
+      ${
+        UI.recruiterView
+          ? `<div class="recruiter-view-banner">
+               <span><strong>${tr("Mode Rekruter", "Recruiter View")}</strong> · ${tr("Menampilkan rekam jejak Profesional saja.", "Showing Professional track only.")}</span>
+               <button type="button" class="btn-ghost" style="padding:4px 9px;font-size:11.5px;" onclick="UI.recruiterView=false;renderApp();">${tr("Keluar", "Exit")}</button>
+             </div>`
+          : ""
+      }
       <div class="profile-top-row ${isOther ? "has-other-actions" : "has-menu-btn"}">
         <div class="profile-identity">
           <button type="button" class="profile-avatar-trigger" id="profileAvatarTrigger" onclick="openProfilePhotoLightbox('${esc(u.id || "")}')" title="${tr("Lihat foto profil", "View profile photo")}" aria-label="${tr("Lihat foto profil", "View profile photo")}">
@@ -6514,6 +6630,7 @@ function renderShowcaseFlow(userShowcases, isOther = false, profileUserId = null
           const metaLine = metaBits.join(" · ") || dm.label;
 
           const expMeta = getExperienceMeta(item);
+          const isDummyProject = getWorkTypeMeta(item) === "dummy";
           const bgMediaHtml = coverImg
             ? `<img src="${esc(coverImg)}" alt="${esc(item.title)}" />`
             : firstVid
@@ -6532,6 +6649,7 @@ function renderShowcaseFlow(userShowcases, isOther = false, profileUserId = null
               <div class="bento-top-left">
                 ${isPinned ? `<span class="pin-badge" title="Disematkan">${icon("pin")}<span>Utama</span></span>` : ""}
                 ${expMeta ? `<span class="bento-exp-badge">${icon("briefcase")}<span>${esc(expMeta.period || tr("EXPERIENCE", "EXPERIENCE"))}</span></span>` : ""}
+                ${isDummyProject ? `<span class="bento-dummy-badge">${tr("Case Study", "Case Study")}</span>` : ""}
                 ${isCoAuthored ? `<span class="coauthor-badge">Co-Author</span>` : ""}
               </div>
               <div class="bento-top-right">
@@ -8077,6 +8195,16 @@ function openExportProfileModal(targetUserId) {
         </div>
         ${icon("arrowRight")}
       </button>
+      <button type="button" id="btnCopyRecruiterLink" class="export-choice-card" onclick="closeModal('exportProfileModal');shareRecruiterProfileLink('${esc(resolveTargetProfileData(targetUserId).u?.raw_username || "")}')">
+        <div style="display:flex;align-items:flex-start;gap:12px;min-width:0;">
+          <span style="color:var(--accent-text);flex-shrink:0;margin-top:2px;">${icon("link")}</span>
+          <div style="min-width:0;">
+            <div style="font-weight:800;font-size:14.5px;">${tr("Salin Link Mode Rekruter", "Copy Recruiter View Link")}</div>
+            <div class="muted-sub" style="margin-top:3px;font-size:12.5px;">${tr("Membuka langsung tab Showcase Profesional tanpa gangguan sosial — cocok ditaruh di lamaran/WA HRD.", "Opens directly to your clean Professional Showcase — ideal for job applications & HRD chats.")}</div>
+          </div>
+        </div>
+        ${icon("arrowRight")}
+      </button>
       <button type="button" id="btnExportStoryCard" class="export-choice-card" onclick="closeModal('exportProfileModal');downloadStoryCard('${safeId}')">
         <div style="display:flex;align-items:flex-start;gap:12px;min-width:0;">
           <span style="color:var(--accent-text);flex-shrink:0;margin-top:2px;">${icon("image")}</span>
@@ -8091,6 +8219,17 @@ function openExportProfileModal(targetUserId) {
   `;
   openModal("exportProfileModal");
   hydrateIcons();
+}
+
+function shareRecruiterProfileLink(username) {
+  const clean = String(username || STATE.user?.raw_username || "").trim().replace(/^@/, "");
+  if (!clean || clean === "tamu") {
+    toast(tr("Masuk dulu untuk menyalin tautan rekruter pribadimu.", "Sign in first to copy your recruiter link."));
+    return;
+  }
+  const url = `${window.location.origin}/?u=${encodeURIComponent(clean)}&view=pro`;
+  navigator.clipboard?.writeText(url).catch(() => {});
+  toast(tr(`Link Mode Rekruter disalin: ${url}`, `Recruiter View link copied: ${url}`));
 }
 
 function shareProfileLink(username) {
@@ -8446,8 +8585,12 @@ function buildAtsPortfolioHtml(targetUserId, track = "pro", reviewDraft = null) 
   const hostDisplay = window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost"
     ? "credo.web.id"
     : window.location.hostname;
-  const profileUrl = `https://${hostDisplay}/?u=${encodeURIComponent(u.raw_username || "")}`;
-  const locale = isEn() ? "en-US" : "id-ID";
+  const profileUrl = isPro
+    ? `https://${hostDisplay}/?u=${encodeURIComponent(u.raw_username || "")}&view=pro`
+    : `https://${hostDisplay}/?u=${encodeURIComponent(u.raw_username || "")}`;
+  const cvIsEn = isPro && reviewDraft && reviewDraft.outputLang ? reviewDraft.outputLang === "en" : isEn();
+  const cvTr = (idTxt, enTxt) => (cvIsEn ? enTxt : idTxt);
+  const locale = cvIsEn ? "en-US" : "id-ID";
   const todayStr = new Date().toLocaleDateString(locale, { day: "numeric", month: "long", year: "numeric" });
 
   // Strict separation: Professional vs Non-Professional works, certificates, and logs
@@ -8625,7 +8768,7 @@ function buildAtsPortfolioHtml(targetUserId, track = "pro", reviewDraft = null) 
     : `${tr("Portofolio Personal", "Personal Portfolio")} - ${cvCandidateName}`;
 
   return `<!DOCTYPE html>
-<html lang="${isEn() ? "en" : "id"}">
+<html lang="${cvIsEn ? "en" : "id"}">
 <head>
 <meta charset="UTF-8" />
 <title>${esc(docTitle)}</title>
@@ -8819,7 +8962,7 @@ function buildAtsPortfolioHtml(targetUserId, track = "pro", reviewDraft = null) 
     ${
       summaryText
         ? `<section class="cv-section">
-             <h2>${isPro ? tr("Ringkasan Profesional", "Professional Summary") : tr("Tentang Saya", "About")}</h2>
+             <h2>${isPro ? cvTr("Ringkasan Profesional", "Professional Summary") : cvTr("Tentang Saya", "About")}</h2>
              <p class="summary-text">${esc(summaryText)}</p>
            </section>`
         : ""
@@ -8828,21 +8971,21 @@ function buildAtsPortfolioHtml(targetUserId, track = "pro", reviewDraft = null) 
     ${
       skillsList.length
         ? `<section class="cv-section">
-             <h2>${isPro ? tr("Keahlian & Kompetensi Utama", "Core Skills & Competencies") : tr("Minat & Bidang Kreatif", "Interests & Creative Areas")}</h2>
+             <h2>${isPro ? cvTr("Keahlian & Kompetensi Utama", "Core Skills & Competencies") : cvTr("Minat & Bidang Kreatif", "Interests & Creative Areas")}</h2>
              <p class="skills-text">${esc(skillsList.join(", "))}</p>
            </section>`
         : ""
     }
 
     <section class="cv-section">
-      <h2>${isPro ? tr("Pengalaman Kerja &amp; Proyek Profesional", "Work Experience &amp; Professional Projects") : tr("Karya &amp; Aktivitas Personal", "Personal Projects &amp; Activities")}</h2>
+      <h2>${isPro ? cvTr("Pengalaman Kerja &amp; Proyek Profesional", "Work Experience &amp; Professional Projects") : cvTr("Karya &amp; Aktivitas Personal", "Personal Projects &amp; Activities")}</h2>
       ${projectRows}
     </section>
 
     ${
       certRows
         ? `<section class="cv-section">
-             <h2>${isPro ? tr("Sertifikasi & Pencapaian", "Certifications & Achievements") : tr("Penghargaan & Sertifikat Personal", "Personal Recognition & Certificates")}</h2>
+             <h2>${isPro ? cvTr("Sertifikasi & Pencapaian", "Certifications & Achievements") : cvTr("Penghargaan & Sertifikat Personal", "Personal Recognition & Certificates")}</h2>
              ${certRows}
            </section>`
         : ""
@@ -8851,14 +8994,14 @@ function buildAtsPortfolioHtml(targetUserId, track = "pro", reviewDraft = null) 
     ${
       logRows
         ? `<section class="cv-section">
-             <h2>${isPro ? tr("Pembelajaran & Aktivitas Profesional Terbaru", "Recent Professional Learning & Activity") : tr("Catatan Progres Personal Terbaru", "Recent Personal Progress Logs")}</h2>
+             <h2>${isPro ? cvTr("Pembelajaran & Aktivitas Profesional Terbaru", "Recent Professional Learning & Activity") : cvTr("Catatan Progres Personal Terbaru", "Recent Personal Progress Logs")}</h2>
              ${logRows}
            </section>`
         : ""
     }
 
     <footer class="cv-footer">
-      ${esc(tr("Diperbarui", "Updated"))}: ${esc(todayStr)} | ${esc(profileUrl)}
+      ${esc(cvTr("Diperbarui", "Updated"))}: ${esc(todayStr)} | ${esc(cvTr("Portofolio Online", "Online Portfolio"))}: ${esc(profileUrl)}
     </footer>
   </main>
   <script>window.addEventListener("load", () => { setTimeout(() => window.print(), 250); });</script>
@@ -9339,6 +9482,7 @@ function openCvReviewModal(targetUserId) {
   const legalName = getPrivateLegalFullName();
   UI.cvReviewDraft = {
     targetUserId: targetUserId || u.id || "",
+    outputLang: isEn() ? "en" : "id",
     useLegalName: Boolean(legalName),
     legalName,
     displayName: u.name,
@@ -9379,10 +9523,62 @@ function openCvReviewModal(targetUserId) {
   openModal("cvReviewModal");
 }
 
+function computeAtsCvScore(d) {
+  if (!d) return { score: 0, label: tr("Draf Awal", "Draft"), checks: [], tip: "" };
+  const checked = (d.entries || []).filter((e) => e.checked);
+  const allBulletsText = checked.map((e) => String(e.story || "")).join("\n");
+  const fullText = `${d.summary || ""}\n${allBulletsText}`.toLowerCase();
+
+  // 1. Action verbs (ID & EN)
+  const verbRe = /\b(mengembangkan|membangun|merancang|memimpin|mengelola|mengoptimalkan|menganalisis|menyusun|meningkatkan|mengurangi|meluncurkan|menjalankan|mengotomatisasi|mengkoordinasikan|membuat|menyelesaikan|mendokumentasikan|built|developed|designed|led|managed|optimized|analyzed|created|increased|reduced|launched|executed|automated|coordinated|improved|delivered|streamlined|researched)\b/i;
+  const hasActionVerbs = verbRe.test(fullText);
+
+  // 2. Measurable impact / numbers
+  const hasNumbers = /\d+\s*(%|jam|menit|hari|bulan|tahun|orang|klien|user|pengguna|proyek|project|x|k|m|jt|juta|rb|ribu|rp|\$|usd|hours?|days?|months?|years?|clients?|users?|items?)/i.test(fullText) || /\b\d{2,}\b/.test(allBulletsText);
+
+  // 3. Profile completeness & core skills
+  const skillsCount = String(d.skillsText || "").split(",").map((s) => s.trim()).filter(Boolean).length;
+  const hasCompleteHeader = Boolean((d.activeName || "").trim()) && Boolean((d.headline || "").trim()) && (d.summary || "").trim().length >= 50 && skillsCount >= 3;
+
+  // 4. Structured ATS-readable experience
+  const hasStructuredExp = checked.length >= 1 && checked.some((e) => String(e.story || "").trim().split(/\n+/).filter(Boolean).length >= 2);
+
+  let score = 0;
+  if (hasActionVerbs) score += 25;
+  if (hasNumbers) score += 25;
+  if (hasCompleteHeader) score += 25;
+  if (hasStructuredExp) score += 25;
+
+  const label = score >= 90 ? tr("Siap Lamar", "Job Ready") : score >= 70 ? tr("Cukup Kuat", "Solid") : score >= 45 ? tr("Perlu Diperkuat", "Needs Polish") : tr("Draf Awal", "Early Draft");
+  const checks = [
+    { ok: hasCompleteHeader, text: tr("Header, Ringkasan & Skill", "Header, Summary & Skills") },
+    { ok: hasStructuredExp, text: tr("Poin Pengalaman Terstruktur", "Structured Experience Bullets") },
+    { ok: hasActionVerbs, text: tr("Kata Kerja Aktif ATS", "ATS Action Verbs") },
+    { ok: hasNumbers, text: tr("Angka / Dampak Terukur", "Measurable Numbers / Impact") },
+  ];
+
+  let tip = tr("Skor ATS sangat bagus! Siap diunduh dan dikirim ke rekruter.", "Great ATS score! Ready to export and send to recruiters.");
+  if (!hasCompleteHeader) tip = tr("Lengkapi Nama, Headline, Ringkasan (>=50 huruf), dan minimal 3 skill.", "Fill in Name, Headline, Summary (50+ chars), and at least 3 skills.");
+  else if (!hasStructuredExp) tip = tr("Centang min. 1 pengalaman & pecah ceritanya jadi min. 2 baris bullet.", "Check at least 1 experience and split it into 2+ bullet lines.");
+  else if (!hasActionVerbs) tip = tr("Klik \"Poles dengan AI\" agar kalimat memakai kata kerja aktif ramah ATS.", "Click \"Polish with AI\" to rewrite bullets with strong ATS action verbs.");
+  else if (!hasNumbers) tip = tr("Tambahkan angka nyata jika ada (mis. jumlah klien, durasi, % peningkatan).", "Add real numbers where applicable (clients, time saved, % growth).");
+
+  return { score, label, checks, tip };
+}
+
+function setCvOutputLang(lang) {
+  const d = UI.cvReviewDraft;
+  if (!d) return;
+  d.outputLang = lang === "en" ? "en" : "id";
+  renderCvReviewModal();
+}
+
 function renderCvReviewModal() {
   const body = document.getElementById("cvReviewModalBody");
   const d = UI.cvReviewDraft;
   if (!body || !d) return;
+  const ats = computeAtsCvScore(d);
+  const outLang = d.outputLang === "en" ? "en" : "id";
 
   const entriesHtml = d.entries.length
     ? d.entries
@@ -9404,7 +9600,7 @@ function renderCvReviewModal() {
                 </div>
                 <div class="field" style="margin:0;">
                   <label style="font-size:11.5px;">${tr("Poin Pengalaman (1 baris = 1 bullet ATS)", "Experience Bullets (1 line = 1 ATS bullet)")}</label>
-                  <textarea rows="3" id="cvRevStory_${i}" oninput="UI.cvReviewDraft.entries[${i}].story=this.value">${esc(ent.story)}</textarea>
+                  <textarea rows="3" id="cvRevStory_${i}" oninput="UI.cvReviewDraft.entries[${i}].story=this.value;refreshCvAtsScoreDom()">${esc(ent.story)}</textarea>
                 </div>
               </div>
             </div>
@@ -9421,16 +9617,41 @@ function renderCvReviewModal() {
        </div>`;
 
   body.innerHTML = `
+    <div class="cv-ats-score-card" id="cvAtsScoreCard">
+      <div class="cv-ats-score-top">
+        <div class="cv-ats-score-badge">
+          <strong id="cvAtsScoreVal">${ats.score}</strong>
+          <span>/ 100</span>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:13.5px;">${tr("Skor CV ATS (Gratis)", "ATS Resume Score (Free)")}</strong>
+            <span class="mono-tag" id="cvAtsScoreLabel">${esc(ats.label)}</span>
+          </div>
+          <div class="cv-ats-bar-track"><div class="cv-ats-bar-fill" id="cvAtsBarFill" style="width:${ats.score}%;"></div></div>
+        </div>
+      </div>
+      <div class="cv-ats-checks">
+        ${ats.checks.map((c) => `<div class="cv-ats-check-item ${c.ok ? "ok" : ""}"><span class="cv-ats-dot"></span><span>${esc(c.text)}</span></div>`).join("")}
+      </div>
+      <div class="cv-ats-tip">${esc(ats.tip)}</div>
+    </div>
+
     <div class="cv-ai-bar">
       <div style="min-width:0;flex:1;">
-        <div style="font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:6px;">
+        <div style="font-weight:800;font-size:13.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <span style="color:var(--accent-text);">${icon("sparkles")}</span>
-          <span>${tr("Poles Bahasa Pengalaman dengan AI", "Polish Experiences with AI")}</span>
+          <span>${tr("Poles & Translate CV dengan AI", "Polish & Translate CV with AI")}</span>
         </div>
-        <div class="muted-sub" style="margin:2px 0 0;font-size:12px;">${tr(
-          "Ubah catatan santai jadi kalimat CV profesional ramah ATS tanpa mengarang fakta baru.",
-          "Rewrite casual notes into crisp ATS-ready bullets without fabricating any facts."
+        <div class="muted-sub" style="margin:2px 0 6px;font-size:12px;">${tr(
+          "Ubah catatan santai jadi kalimat CV profesional ramah ATS (Bahasa Indonesia / English) tanpa mengarang fakta.",
+          "Rewrite casual notes into crisp ATS bullets in Indonesian or English without fabricating facts."
         )}</div>
+        <div class="cv-lang-switch-row">
+          <span style="font-size:11.5px;color:var(--text-secondary);font-weight:600;">${tr("Bahasa CV:", "CV Language:")}</span>
+          <button type="button" class="cv-name-pill ${outLang === "id" ? "active" : ""}" onclick="setCvOutputLang('id')">Bahasa Indonesia</button>
+          <button type="button" class="cv-name-pill ${outLang === "en" ? "active" : ""}" onclick="setCvOutputLang('en')">English ATS</button>
+        </div>
         ${d.aiNote ? `<div class="cv-ai-note">${esc(stripEmojis(d.aiNote))}</div>` : ""}
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -9441,7 +9662,7 @@ function renderCvReviewModal() {
         }
         <button type="button" class="btn-lime" id="cvRevPolishBtn" ${d.polishing ? "disabled" : ""} onclick="polishCvDraftWithAI()">
           ${icon("sparkles")}
-          <span>${d.polishing ? tr("Memoles CV...", "Polishing CV...") : (d.aiPolished ? tr("Poles Ulang", "Polish Again") : tr("Poles dengan AI", "Polish with AI"))}</span>
+          <span>${d.polishing ? tr("Memoles CV...", "Polishing CV...") : (outLang === "en" ? tr("Poles ke English", "Polish in English") : (d.aiPolished ? tr("Poles Ulang", "Polish Again") : tr("Poles dengan AI", "Polish with AI")))}</span>
         </button>
       </div>
     </div>
@@ -9461,17 +9682,17 @@ function renderCvReviewModal() {
 
     <div class="field" style="margin-bottom:12px;">
       <label for="cvRevHeadline">${tr("Headline / Target Posisi", "Headline / Target Role")}</label>
-      <input type="text" id="cvRevHeadline" value="${esc(d.headline)}" maxlength="120" oninput="UI.cvReviewDraft.headline=this.value" />
+      <input type="text" id="cvRevHeadline" value="${esc(d.headline)}" maxlength="120" oninput="UI.cvReviewDraft.headline=this.value;refreshCvAtsScoreDom()" />
     </div>
 
     <div class="field" style="margin-bottom:12px;">
       <label for="cvRevSummary">${tr("Ringkasan Profesional", "Professional Summary")}</label>
-      <textarea id="cvRevSummary" rows="3" oninput="UI.cvReviewDraft.summary=this.value">${esc(d.summary)}</textarea>
+      <textarea id="cvRevSummary" rows="3" oninput="UI.cvReviewDraft.summary=this.value;refreshCvAtsScoreDom()">${esc(d.summary)}</textarea>
     </div>
 
     <div class="field" style="margin-bottom:12px;">
       <label for="cvRevSkills">${tr("Keahlian Utama (pisahkan dengan koma)", "Core Skills (comma-separated)")}</label>
-      <input type="text" id="cvRevSkills" value="${esc(d.skillsText)}" oninput="UI.cvReviewDraft.skillsText=this.value" />
+      <input type="text" id="cvRevSkills" value="${esc(d.skillsText)}" oninput="UI.cvReviewDraft.skillsText=this.value;refreshCvAtsScoreDom()" />
     </div>
 
     <div class="cv-import-section" style="margin-top:4px;">
@@ -9488,6 +9709,22 @@ function renderCvReviewModal() {
     </div>
   `;
   hydrateIcons();
+}
+
+function refreshCvAtsScoreDom() {
+  const d = UI.cvReviewDraft;
+  if (!d) return;
+  const ats = computeAtsCvScore(d);
+  const valEl = document.getElementById("cvAtsScoreVal");
+  const lblEl = document.getElementById("cvAtsScoreLabel");
+  const barEl = document.getElementById("cvAtsBarFill");
+  const checksEl = document.querySelector("#cvAtsScoreCard .cv-ats-checks");
+  const tipEl = document.querySelector("#cvAtsScoreCard .cv-ats-tip");
+  if (valEl) valEl.textContent = String(ats.score);
+  if (lblEl) lblEl.textContent = ats.label;
+  if (barEl) barEl.style.width = `${ats.score}%`;
+  if (checksEl) checksEl.innerHTML = ats.checks.map((c) => `<div class="cv-ats-check-item ${c.ok ? "ok" : ""}"><span class="cv-ats-dot"></span><span>${esc(c.text)}</span></div>`).join("");
+  if (tipEl) tipEl.textContent = ats.tip;
 }
 
 function setCvReviewNameMode(useLegal) {
@@ -9507,6 +9744,7 @@ function onCvReviewNameInput(val) {
   if (!d) return;
   d.activeName = val;
   if (d.useLegalName) d.legalName = val;
+  refreshCvAtsScoreDom();
 }
 
 function toggleCvReviewEntry(idx, checked) {
@@ -9540,6 +9778,7 @@ async function polishCvDraftWithAI() {
       body: JSON.stringify({
         mode: "polish_cv",
         lang: getLang(),
+        cv_lang: d.outputLang === "en" ? "en" : "id",
         user_name: d.activeName || d.displayName,
         target_role: d.headline,
         summary: d.summary,
@@ -9603,6 +9842,7 @@ async function exportReviewedCvPdf() {
     await savePrivateLegalFullName(d.legalName.trim());
   }
   const finalDraft = {
+    outputLang: d.outputLang === "en" ? "en" : "id",
     activeName: (d.activeName || d.displayName || "").trim(),
     headline: (d.headline || "").trim(),
     summary: (d.summary || "").trim(),
@@ -11132,6 +11372,8 @@ function openCreateModal(prefill = null) {
   UI.modalAttachedFileUrl = "";
   UI.modalAttachedFileName = "";
   UI.modalDifficulty = "Normal";
+  UI.modalWorkType = "real";
+  UI.showProjectIdeaPicker = false;
   UI.showcaseAiLoading = false;
   UI.showcaseAiNote = "";
   renderCreateModal();
@@ -11711,8 +11953,24 @@ function renderCreateModal() {
   body.innerHTML = `
       <form onsubmit="submitModalShowcase(event, 'up')" class="modal-form" autocomplete="off">
         <div class="field">
-          <label for="upTitle">${tr("Judul Karya", "Work Title")}</label>
+          <div class="label-row">
+            <label for="upTitle">${tr("Judul Karya", "Work Title")}</label>
+            <button type="button" class="project-idea-chip" onclick="toggleProjectIdeaPicker()">${tr("Bingung isi apa? Ide Proyek", "Need an idea? Templates")}</button>
+          </div>
           <input id="upTitle" type="text" value="${esc(pf.title || "")}" placeholder="${tr("Contoh: sela. - Mindful money UI/UX Case Study", "e.g. sela. - Mindful money UI/UX Case Study")}" required />
+          <div id="projectIdeaPickerWrap" class="project-idea-box" style="display:${UI.showProjectIdeaPicker ? "block" : "none"};">
+            <div style="font-size:11.5px;font-weight:700;color:var(--text-primary);">${tr("Pilih template proyek latihan sesuai bidangmu (1 klik):", "Pick a practice project template for your field (1 click):")}</div>
+            <div class="project-idea-chips">
+              ${MINI_PROJECT_IDEAS.map((idea) => `<button type="button" class="project-idea-chip" onclick="applyMiniProjectIdea('${idea.key}')">${esc(idea.label)}</button>`).join("")}
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>${tr("Tipe Proyek", "Project Type")}</label>
+          <div class="work-type-row">
+            <button type="button" class="work-type-pill ${UI.modalWorkType !== "dummy" ? "active" : ""}" data-work-type="real" onclick="setModalWorkType('real')">${tr("Proyek Nyata / Kerja", "Real / Work Project")}</button>
+            <button type="button" class="work-type-pill ${UI.modalWorkType === "dummy" ? "active" : ""}" data-work-type="dummy" onclick="setModalWorkType('dummy')">${tr("Dummy Project / Case Study", "Dummy Project / Case Study")}</button>
+          </div>
         </div>
         <div class="form-grid-2">
           <div class="field">
@@ -11902,7 +12160,8 @@ async function submitModalShowcase(e, prefix) {
     const combinedMedia = [
       ...(UI.pendingModalCover ? [{ type: "image", url: UI.pendingModalCover }] : []),
       ...UI.pendingModalMedia,
-    ].slice(0, MAX_MEDIA_ITEMS + 1);
+      ...(UI.modalWorkType === "dummy" ? [{ type: "work_type", value: "dummy" }] : []),
+    ].slice(0, MAX_MEDIA_ITEMS + 2);
     const xpRes = await saveShowcaseToSupabase({
       title,
       category,
@@ -13373,11 +13632,17 @@ async function bootstrap() {
       deepLinked = true;
     } else if (urlUser) {
       const cleanU = urlUser.trim().toLowerCase().replace(/^@+/, "");
+      const viewMode = String(params.get("view") || "").trim().toLowerCase();
       const found = SB_PROFILES.find((p) => String(p.username || "").toLowerCase() === cleanU);
       if (found) {
         UI.viewingUserId = CURRENT_SESSION?.user?.id === found.id ? null : found.id;
         UI.tab = "profile";
         UI.profileSubTab = "showcase";
+        if (viewMode === "pro" || viewMode === "recruiter") {
+          UI.showcaseTrack = "pro";
+          UI.showcaseTrackExplicit = true;
+          UI.recruiterView = true;
+        }
         deepLinked = true;
       } else if (cleanU) {
         toast(tr(`Profil @${cleanU} tidak ditemukan.`, `Profile @${cleanU} not found.`));
