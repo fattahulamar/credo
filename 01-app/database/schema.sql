@@ -444,6 +444,7 @@ create policy "User login dapat hapus media miliknya"
 
 -- =====================================================================
 -- TRIGGER OTOMATIS: Buat baris di public.profiles saat user baru daftar
+-- Mendukung Email/Password, Google OAuth, dan GitHub OAuth.
 -- =====================================================================
 create or replace function public.handle_new_user()
 returns trigger
@@ -455,13 +456,22 @@ declare
   base_username text;
   final_username text;
   display text;
+  avatar text;
 begin
   display := coalesce(
     nullif(trim(new.raw_user_meta_data->>'display_name'), ''),
+    nullif(trim(new.raw_user_meta_data->>'full_name'), ''),
+    nullif(trim(new.raw_user_meta_data->>'name'), ''),
+    nullif(trim(new.raw_user_meta_data->>'user_name'), ''),
     split_part(coalesce(new.email, 'user'), '@', 1)
   );
   base_username := regexp_replace(
-    lower(coalesce(nullif(trim(new.raw_user_meta_data->>'username'), ''), split_part(coalesce(new.email, 'user'), '@', 1))),
+    lower(coalesce(
+      nullif(trim(new.raw_user_meta_data->>'username'), ''),
+      nullif(trim(new.raw_user_meta_data->>'user_name'), ''),
+      nullif(trim(new.raw_user_meta_data->>'preferred_username'), ''),
+      split_part(coalesce(new.email, 'user'), '@', 1)
+    )),
     '[^a-z0-9._]', '', 'g'
   );
   if length(base_username) < 3 then
@@ -471,9 +481,14 @@ begin
   if exists (select 1 from public.profiles where username = final_username) then
     final_username := base_username || '_' || substr(new.id::text, 1, 4);
   end if;
+  avatar := coalesce(
+    nullif(trim(new.raw_user_meta_data->>'avatar_url'), ''),
+    nullif(trim(new.raw_user_meta_data->>'picture'), ''),
+    ''
+  );
 
-  insert into public.profiles (id, username, display_name, email, public_email, pro_title, life_title)
-  values (new.id, final_username, display, '', '', '', '')
+  insert into public.profiles (id, username, display_name, email, public_email, avatar_url, pro_title, life_title)
+  values (new.id, final_username, display, '', '', avatar, '', '')
   on conflict (id) do nothing;
 
   return new;

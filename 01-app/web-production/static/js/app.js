@@ -3100,12 +3100,28 @@ async function ensureProfileRow(user, overrides = {}) {
 
   const meta = user.user_metadata || {};
   const email = user.email || "";
-  const rawName = (overrides.display_name || meta.display_name || email.split("@")[0] || "Kreator Baru").trim();
-  let rawUser = (overrides.username || meta.username || email.split("@")[0] || `credo_${user.id.slice(0, 6)}`)
+  const rawName = (
+    overrides.display_name ||
+    meta.display_name ||
+    meta.full_name ||
+    meta.name ||
+    meta.user_name ||
+    email.split("@")[0] ||
+    "Kreator Baru"
+  ).trim();
+  let rawUser = (
+    overrides.username ||
+    meta.username ||
+    meta.user_name ||
+    meta.preferred_username ||
+    email.split("@")[0] ||
+    `credo_${user.id.slice(0, 6)}`
+  )
     .toLowerCase()
     .replace(/^@/, "")
     .replace(/[^a-z0-9._]/g, "");
   if (rawUser.length < 3) rawUser = `credo_${user.id.slice(0, 6)}`;
+  const rawAvatar = String(overrides.avatar_url || meta.avatar_url || meta.picture || "").trim();
 
   const payload = {
     id: user.id,
@@ -3115,7 +3131,7 @@ async function ensureProfileRow(user, overrides = {}) {
     public_email: "",
     website: "",
     bio: "",
-    avatar_url: "",
+    avatar_url: rawAvatar,
     pro_title: "",
     life_title: "",
     xp: 0,
@@ -12687,6 +12703,9 @@ function renderAuthModal() {
     return;
   }
 
+  const googleBrandSvg = `<svg class="oauth-btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v2.98h3.88c2.27-2.09 3.54-5.17 3.54-8.8z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.93l-3.88-2.98c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.07C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.64H1.29A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.29 5.36l3.99-3.07z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.64l3.99 3.07c.95-2.85 3.6-4.96 6.72-4.96z"/></svg>`;
+  const githubBrandSvg = `<svg class="oauth-btn-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.08 11.08 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.4-5.26 5.68.42.36.78 1.07.78 2.16 0 1.56-.01 2.82-.01 3.2 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>`;
+
   body.innerHTML = `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
       <div class="filter-row" style="margin-bottom:0;">
@@ -12695,6 +12714,19 @@ function renderAuthModal() {
       </div>
       ${langSwitchHtml}
     </div>
+
+    <div class="oauth-btn-stack">
+      <button type="button" id="oauthGoogleBtn" class="oauth-btn" onclick="signInWithOAuthProvider('google')">
+        ${googleBrandSvg}
+        <span>${tr("Lanjutkan dengan Google", "Continue with Google")}</span>
+      </button>
+      <button type="button" id="oauthGithubBtn" class="oauth-btn" onclick="signInWithOAuthProvider('github')">
+        ${githubBrandSvg}
+        <span>${tr("Lanjutkan dengan GitHub", "Continue with GitHub")}</span>
+      </button>
+    </div>
+
+    <div class="auth-divider"><span>${tr("atau dengan email", "or with email")}</span></div>
 
     <form onsubmit="submitEmailAuth(event)" class="modal-form">
       ${
@@ -12778,7 +12810,45 @@ function translateAuthError(err) {
   if (raw.includes("same password") || raw.includes("different from the old password")) {
     return tr("Kata sandi baru harus berbeda dari kata sandi sebelumnya.", "New password must be different from your previous password.");
   }
+  if (raw.includes("provider is not enabled") || raw.includes("unsupported provider")) {
+    return tr(
+      "Metode login ini belum diaktifkan di server. Silakan gunakan email atau coba lagi sebentar.",
+      "This sign-in provider is not enabled on the server yet. Please use email or try again shortly."
+    );
+  }
   return err?.message || tr("Gagal autentikasi. Coba lagi sebentar.", "Authentication failed. Please try again.");
+}
+
+async function signInWithOAuthProvider(provider) {
+  if (!SB) {
+    toast(tr("Konfigurasi Supabase belum dimuat.", "Supabase configuration is not loaded."));
+    return;
+  }
+  const cleanProvider = provider === "github" ? "github" : "google";
+  const label = cleanProvider === "github" ? "GitHub" : "Google";
+  const btn = document.getElementById(cleanProvider === "github" ? "oauthGithubBtn" : "oauthGoogleBtn");
+  const notice = document.getElementById("authNoticeMsg");
+  setButtonLoading(btn, true, tr(`Menghubungkan ke ${label}...`, `Connecting to ${label}...`));
+  startGlobalLoading();
+  if (notice) notice.textContent = tr(`Mengarahkan ke halaman login ${label}...`, `Redirecting to ${label} sign-in...`);
+  try {
+    const redirectTo = `${window.location.origin}${window.location.pathname || "/"}`;
+    const options = { redirectTo };
+    if (cleanProvider === "google") {
+      options.queryParams = { prompt: "select_account" };
+    }
+    const { error } = await SB.auth.signInWithOAuth({
+      provider: cleanProvider,
+      options,
+    });
+    if (error) throw error;
+  } catch (err) {
+    setButtonLoading(btn, false);
+    stopGlobalLoading();
+    const msg = translateAuthError(err);
+    if (notice) notice.textContent = msg;
+    toast(msg);
+  }
 }
 
 async function submitForgotPassword(e) {
