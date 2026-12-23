@@ -64,3 +64,18 @@ Putar pilar secara berurutan agar konten selalu segar:
 | 2026-12-27 19:30 | Batch #13 | Unprofesional — Izin Jadi Pemula Lagi | Tidak | Kenapa makin dewasa kita makin takut nyoba hal baru?... | Scheduled (`@famarhaa`) |
 | 2026-12-28 09:00 | Batch #14 | Pilar 1 — Pelajaran Telat 10 Tahun | Tidak | Kalau aku bisa kirim satu pesan singkat ke diriku sendiri pas umur 21... | Scheduled (`@famarhaa`) |
 | 2026-12-28 14:00 | Batch #15 | Pilar 6 — Soft Launch & Minta Kritik Jujur | Ya | Setelah beberapa minggu bangun credo* pelan-pelan di waktu luang... (`credo.web.id`) | Scheduled (`@famarhaa`) |
+| 2026-12-23 23:55 | Credo #1 | Perkenalan Resmi `@usecredo_` | Tidak | Halo Threads, akhirnya akun resmi credo* nongol juga di sini... | Published Live (`@usecredo_`, `DhTGlvAmCf8`) |
+| 2026-12-24 10:00 | Credo #2 | 7 Detik Pertama HRD Baca CV | Ya | Fun fact yang sering bikin kaget pencari kerja: rata-rata rekruter cuma butuh 7 detik... (`credo.web.id`) | Scheduled (`@usecredo_`) |
+| 2026-12-24 15:00 | Credo #3 | Paradoks Syarat Pengalaman 2-3 Tahun | Tidak | Paradoks paling klasik buat fresh graduate dan anak early-career... | Scheduled (`@usecredo_`) |
+| 2026-12-24 20:00 | Credo #4 | Arsip Sertifikat PDF & AI OCR | Ya | Coba jujur: file sertifikat bootcamp, lomba, dan pelatihanmu selama ini kesimpan di mana?... (`credo.web.id`) | Scheduled (`@usecredo_`) |
+| 2026-12-25 10:00 | Credo #5 | Galeri HP & Bukti Pertumbuhan Kecil | Tidak | Scroll galeri HP sebentar deh. Di antara ribuan screenshot dan meme... | Scheduled (`@usecredo_`) |
+| 2026-12-25 15:00 | Credo #6 | Mitos Nunggu Senior Baru Bikin Portofolio | Ya | Mitos paling sering bikin orang menunda bikin portofolio: "Nanti aja deh kalau udah senior..." (`credo.web.id`) | Scheduled (`@usecredo_`) |
+| 2026-12-25 20:00 | Credo #7 | Impostor Syndrome Saat Naik Level | Tidak | Aneh ya: impostor syndrome itu justru paling sering datang bukan pas kita lagi males... | Scheduled (`@usecredo_`) |
+| 2026-12-26 10:00 | Credo #8 | Kalimat Tugas vs Dampak + Poles CV AI | Ya | Bandingkan dua kalimat CV ini untuk pekerjaan yang sama... (`credo.web.id`) | Scheduled (`@usecredo_`) |
+| 2026-12-26 15:00 | Credo #9 | Efek Domino Olahraga Ringan ke Disiplin Kerja | Tidak | Dulu kita sering ngira olahraga itu cuma urusan bentuk badan... | Scheduled (`@usecredo_`) |
+| 2026-12-26 20:00 | Credo #10 | Nama Lengkap Asli Privat Khusus CV ATS | Ya | Kadang kita pengen tampil santai di internet pakai nama panggilan... (`credo.web.id`) | Scheduled (`@usecredo_`) |
+| 2026-12-27 10:00 | Credo #11 | Kisah Proyek Iseng Linus Torvalds (Linux) | Tidak | Tahun 1991, seorang mahasiswa 21 tahun di kamar asramanya bikin proyek sistem operasi kecil-kecilan... | Scheduled (`@usecredo_`) |
+| 2026-12-27 15:00 | Credo #12 | Mulai Portofolio dari Daily Log AI Diary | Ya | Sering dengar pertanyaan ini dari mahasiswa akhir & fresh graduate: belum punya proyek gede... (`credo.web.id`) | Scheduled (`@usecredo_`) |
+| 2026-12-27 20:00 | Credo #13 | Third Space (Ruang Ketiga) Anti-Burnout | Tidak | Dalam sosiologi ada istilah Third Space — ruang ketiga di luar rumah dan kantor/kampus... | Scheduled (`@usecredo_`) |
+| 2026-12-28 10:00 | Credo #14 | Konsistensi 15 Menit Sehari > Ledakan Semalam | Tidak | Satu hal yang jarang dibahas soal membangun karier di umur 20-an... | Scheduled (`@usecredo_`) |
+| 2026-12-28 15:00 | Credo #15 | Mulai 1 Progres Kecil + Login Google/GitHub | Ya | Menyambut fase baru di umur 20-an gak harus selalu dimulai dengan 20 resolusi muluk... (`credo.web.id`) | Scheduled (`@usecredo_`) |
