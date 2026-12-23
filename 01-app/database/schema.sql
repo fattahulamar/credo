@@ -24,6 +24,9 @@ create table if not exists public.profiles (
 
 alter table public.profiles add column if not exists avatar_url text default '';
 alter table public.profiles add column if not exists public_email text default '';
+alter table public.profiles add column if not exists instagram_url text default '';
+alter table public.profiles add column if not exists github_url text default '';
+alter table public.profiles add column if not exists linkedin_url text default '';
 alter table public.profiles alter column pro_title set default '';
 alter table public.profiles alter column life_title set default '';
 

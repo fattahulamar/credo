@@ -6567,6 +6567,68 @@ a.profile-menu-item {
   background: var(--border-subtle);
 }
 
+/* Profile Social Media Icon Strip (Instagram, GitHub, LinkedIn) */
+.profile-social-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.profile-social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+}
+
+.profile-social-btn .icon-wrap {
+  width: 17px;
+  height: 17px;
+}
+
+.profile-social-btn.active:hover {
+  transform: translateY(-1px);
+  border-color: rgba(167, 75, 49, 0.45);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.profile-social-btn.empty {
+  border-style: dashed;
+  background: transparent;
+  color: var(--text-secondary);
+  opacity: 0.55;
+}
+
+.profile-social-btn.empty:hover {
+  opacity: 1;
+  border-color: rgba(167, 75, 49, 0.45);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .form-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 640px) {
   .comment-replies {
     margin-left: 10px;

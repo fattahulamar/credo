@@ -57,6 +57,9 @@ const ICONS = {
   atSign: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg>`,
   maximize: `<svg viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`,
   reply: `<svg viewBox="0 0 24 24"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>`,
+  instagram: `<svg viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>`,
+  github: `<svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12c0 4.65 3.01 8.59 7.19 9.98.53.1.72-.23.72-.51 0-.25-.01-.93-.01-1.82-2.92.64-3.54-1.41-3.54-1.41-.48-1.21-1.17-1.54-1.17-1.54-.96-.65.07-.64.07-.64 1.06.08 1.61 1.09 1.61 1.09.94 1.61 2.47 1.15 3.07.88.1-.68.37-1.15.67-1.41-2.33-.27-4.79-1.17-4.79-5.2 0-1.15.41-2.09 1.09-2.82-.11-.27-.47-1.34.1-2.79 0 0 .89-.28 2.9 1.08a10.1 10.1 0 0 1 5.28 0c2.01-1.36 2.9-1.08 2.9-1.08.58 1.45.21 2.52.1 2.79.68.73 1.09 1.67 1.09 2.82 0 4.04-2.46 4.93-4.81 5.19.38.33.72.97.72 1.96 0 1.42-.01 2.56-.01 2.91 0 .28.19.61.73.51A10.51 10.51 0 0 0 22.5 12C22.5 6.2 17.8 1.5 12 1.5z"/></svg>`,
+  linkedin: `<svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M19.5 3h-15A1.5 1.5 0 0 0 3 4.5v15A1.5 1.5 0 0 0 4.5 21h15a1.5 1.5 0 0 0 1.5-1.5v-15A1.5 1.5 0 0 0 19.5 3zM8.34 18.34H5.67V9.76h2.67v8.58zM7 8.58a1.55 1.55 0 1 1 0-3.1 1.55 1.55 0 0 1 0 3.1zm11.34 9.76h-2.66v-4.17c0-1-.02-2.28-1.39-2.28-1.39 0-1.6 1.09-1.6 2.21v4.24h-2.66V9.76h2.56v1.17h.04c.36-.67 1.22-1.39 2.52-1.39 2.7 0 3.19 1.77 3.19 4.08v4.72z"/></svg>`,
 };
 
 function stripEmojis(text) {
@@ -446,6 +449,12 @@ function applyStaticTranslations() {
   setElPlaceholder("#epLegalName", tr("Tidak terlihat orang lain, hanya untuk CV Profesional", "Hidden from others, used only for Professional CV export"));
   setElText('label[for="epEmail"]', tr("Email Kontak Publik (opsional)", "Public Contact Email (optional)"));
   setElText('label[for="epWebsite"]', tr("Website / Link", "Website / Link"));
+  setElText('label[for="epInstagram"]', "Instagram");
+  setElPlaceholder("#epInstagram", tr("@username atau URL", "@username or URL"));
+  setElText('label[for="epGithub"]', "GitHub");
+  setElPlaceholder("#epGithub", tr("username atau URL", "username or URL"));
+  setElText('label[for="epLinkedin"]', "LinkedIn");
+  setElPlaceholder("#epLinkedin", tr("username atau URL", "username or URL"));
   setElText('label[for="epBio"]', tr("Bio Singkat", "Short Bio"));
   setElText('label[for="epProTitle"]', tr("Gelar Profesional", "Professional Title"));
   setElText('label[for="epLifeTitle"]', tr("Gelar Life / Hobi", "Personal / Hobby Title"));
@@ -1537,6 +1546,48 @@ function safeExternalHref(raw) {
     if (u.protocol === "http:" || u.protocol === "https:") return u.href;
   } catch (_) {}
   return "";
+}
+
+function normalizeSocialUrl(platform, raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  if (/^https?:\/\//i.test(s)) {
+    return safeExternalHref(s);
+  }
+  const lower = s.toLowerCase();
+  if (platform === "instagram") {
+    if (lower.includes("instagram.com/")) return safeExternalHref(s);
+    const handle = s.replace(/^@+/, "").replace(/^\/+/, "").split(/[/?#]/)[0].trim();
+    return handle ? `https://instagram.com/${encodeURIComponent(handle)}` : "";
+  }
+  if (platform === "github") {
+    if (lower.includes("github.com/")) return safeExternalHref(s);
+    const handle = s.replace(/^@+/, "").replace(/^\/+/, "").split(/[/?#]/)[0].trim();
+    return handle ? `https://github.com/${encodeURIComponent(handle)}` : "";
+  }
+  if (platform === "linkedin") {
+    if (lower.includes("linkedin.com/")) return safeExternalHref(s);
+    const cleaned = s.replace(/^@+/, "").replace(/^\/+/, "").replace(/^in\//i, "").split(/[?#]/)[0].trim();
+    return cleaned ? `https://linkedin.com/in/${encodeURIComponent(cleaned)}` : "";
+  }
+  return safeExternalHref(s);
+}
+
+function getLocalSocialLinks(userId) {
+  if (!userId) return {};
+  try {
+    const raw = JSON.parse(localStorage.getItem(`credo_social_links_${userId}`) || "{}");
+    return raw && typeof raw === "object" ? raw : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function saveLocalSocialLinks(userId, links) {
+  if (!userId) return;
+  try {
+    localStorage.setItem(`credo_social_links_${userId}`, JSON.stringify(links || {}));
+  } catch (_) {}
 }
 
 function getStreakMeta(days) {
@@ -3074,6 +3125,9 @@ function mapProfileRow(row) {
     bio: row.bio || "",
     email: (row.public_email || "").trim(),
     website: row.website || "",
+    instagram_url: (row.instagram_url || getLocalSocialLinks(row.id).instagram_url || "").trim(),
+    github_url: (row.github_url || getLocalSocialLinks(row.id).github_url || "").trim(),
+    linkedin_url: (row.linkedin_url || getLocalSocialLinks(row.id).linkedin_url || "").trim(),
     streak: st.streak,
     streak_lit: st.lit,
     streak_raw: Math.max(0, Number(row.streak_count ?? 0)),
@@ -6123,6 +6177,8 @@ function renderProfile() {
         <span class="info-chip info-chip-streak ${u.streak_lit ? "streak-lit" : "streak-off"}">${icon("flame")}<span>${u.streak} ${tr("hari", "days")}${u.streak_lit ? "" : ` · ${tr("padam", "off")}`}</span></span>
       </div>
 
+      ${renderProfileSocialLinksHtml(u, isOther)}
+
       ${profileDirectionHtml}
 
       <div class="profile-stats">
@@ -6155,6 +6211,27 @@ function renderProfile() {
 
     ${subContent}
   `;
+}
+
+function renderProfileSocialLinksHtml(u, isOther) {
+  const socials = [
+    { key: "instagram", label: "Instagram", href: normalizeSocialUrl("instagram", u.instagram_url), raw: u.instagram_url, inputId: "epInstagram" },
+    { key: "github", label: "GitHub", href: normalizeSocialUrl("github", u.github_url), raw: u.github_url, inputId: "epGithub" },
+    { key: "linkedin", label: "LinkedIn", href: normalizeSocialUrl("linkedin", u.linkedin_url), raw: u.linkedin_url, inputId: "epLinkedin" },
+  ];
+  const filled = socials.filter((s) => Boolean(s.href));
+  if (isOther && !filled.length) return "";
+
+  const items = (isOther ? filled : socials)
+    .map((s) => {
+      if (s.href) {
+        return `<a class="profile-social-btn active social-${s.key}" href="${esc(s.href)}" target="_blank" rel="noopener noreferrer" title="${esc(s.label)} · ${esc(s.raw || s.href)}" aria-label="${esc(s.label)}">${icon(s.key)}</a>`;
+      }
+      return `<button type="button" class="profile-social-btn empty social-${s.key}" onclick="openEditProfileModal('${s.inputId}')" title="${tr(`Tambahkan ${s.label}`, `Add ${s.label}`)}" aria-label="${tr(`Tambahkan ${s.label}`, `Add ${s.label}`)}">${icon(s.key)}</button>`;
+    })
+    .join("");
+
+  return `<div class="profile-social-row" aria-label="${tr("Tautan Sosial Media", "Social Media Links")}">${items}</div>`;
 }
 
 function openProfilePhotoLightbox(targetUserId) {
@@ -9866,7 +9943,7 @@ function openCertPreview(certId) {
 }
 
 /* ==================== UNIFIED EDIT PROFILE MODAL (TANPA LOKASI) ==================== */
-function openEditProfileModal() {
+function openEditProfileModal(focusFieldId = "") {
   if (!requireAuthOrPrompt(tr("Silakan masuk terlebih dahulu untuk mengubah profilmu.", "Please sign in first to edit your profile."))) return;
   const u = STATE.user;
   UI.pendingAvatarUrl = u.avatar_url || "";
@@ -9876,6 +9953,12 @@ function openEditProfileModal() {
   if (epLegalEl) epLegalEl.value = getPrivateLegalFullName();
   document.getElementById("epEmail").value = u.email || "";
   document.getElementById("epWebsite").value = u.website || "";
+  const epIg = document.getElementById("epInstagram");
+  if (epIg) epIg.value = u.instagram_url || "";
+  const epGh = document.getElementById("epGithub");
+  if (epGh) epGh.value = u.github_url || "";
+  const epLi = document.getElementById("epLinkedin");
+  if (epLi) epLi.value = u.linkedin_url || "";
   document.getElementById("epBio").value = u.bio || "";
   const fileIn = document.getElementById("epAvatarFile");
   if (fileIn) fileIn.value = "";
@@ -9897,6 +9980,9 @@ function openEditProfileModal() {
   showLogoutConfirm(false);
   openModal("editProfileModal");
   hydrateIcons();
+  if (focusFieldId) {
+    setTimeout(() => document.getElementById(focusFieldId)?.focus(), 60);
+  }
 }
 
 function showLogoutConfirm(show) {
@@ -9960,6 +10046,15 @@ async function submitEditProfile(e) {
       .replace(/[^a-z0-9._]/g, "") || `credo_${user.id.slice(0, 6)}`;
 
   const publicEmailVal = document.getElementById("epEmail").value.trim();
+  const instagramVal = (document.getElementById("epInstagram")?.value || "").trim().slice(0, 100);
+  const githubVal = (document.getElementById("epGithub")?.value || "").trim().slice(0, 100);
+  const linkedinVal = (document.getElementById("epLinkedin")?.value || "").trim().slice(0, 120);
+  saveLocalSocialLinks(user.id, {
+    instagram_url: instagramVal,
+    github_url: githubVal,
+    linkedin_url: linkedinVal,
+  });
+
   const payload = {
     id: user.id,
     display_name: document.getElementById("epName").value.trim(),
@@ -9967,6 +10062,9 @@ async function submitEditProfile(e) {
     email: "",
     public_email: publicEmailVal,
     website: document.getElementById("epWebsite").value.trim(),
+    instagram_url: instagramVal,
+    github_url: githubVal,
+    linkedin_url: linkedinVal,
     bio: document.getElementById("epBio").value.trim().slice(0, 120),
     avatar_url: UI.pendingAvatarUrl || "",
     pro_title: document.getElementById("epProTitle").value,
@@ -9979,9 +10077,16 @@ async function submitEditProfile(e) {
   startGlobalLoading();
   try {
     let { error } = await SB.from("profiles").upsert(payload, { onConflict: "id" });
-    if (error && (error.code === "42703" || String(error.message || "").toLowerCase().includes("public_email"))) {
+    if (error && (error.code === "42703" || /instagram_url|github_url|linkedin_url|public_email|schema cache/i.test(String(error.message || "")))) {
       const legacyPayload = { ...payload };
-      delete legacyPayload.public_email;
+      if (/instagram_url|github_url|linkedin_url|schema cache/i.test(String(error.message || ""))) {
+        delete legacyPayload.instagram_url;
+        delete legacyPayload.github_url;
+        delete legacyPayload.linkedin_url;
+      }
+      if (/public_email/i.test(String(error.message || "")) || error.code === "42703") {
+        delete legacyPayload.public_email;
+      }
       ({ error } = await SB.from("profiles").upsert(legacyPayload, { onConflict: "id" }));
     }
     if (error) throw error;
