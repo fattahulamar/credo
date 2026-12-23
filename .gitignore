@@ -1,0 +1,51 @@
+# =========================================================
+# credo* Git Ignore Rules (Secrets + Heavy Binaries + Cache)
+# =========================================================
+
+# 1. CRITICAL: Environment variables & API keys (NEVER commit!)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 2. Runtime rate-limit & server state files
+.ratelimit/
+**/api/.ratelimit/
+01-app/local-dev/credo_state.json
+
+# 3. User uploaded media (runtime storage)
+01-app/web-production/uploads/*
+!01-app/web-production/uploads/.htaccess
+01-app/local-dev/uploads/*
+
+# 4. Python & Node dependencies / caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+node_modules/
+
+# 5. Packaged release archives (replaced by Git history/tags)
+02-releases/
+*.zip
+
+# 6. Heavy rendered video/audio outputs (keep scripts & assets, ignore renders)
+03-video-content/reels-studio/output/
+03-video-content/prototypes-archive/
+*.mp4
+*.mov
+*.webm
+*.wav
+*.mp3
+
+# 7. OS & Editor temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak
+.vscode/
+.idea/

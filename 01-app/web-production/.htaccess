@@ -1,0 +1,72 @@
+# credo* Hostinger (Apache / LiteSpeed) Security, SEO & Agent-Readiness Rules
+
+Options -Indexes -MultiViews
+ServerSignature Off
+
+# Block direct access to sensitive/hidden files (keep /.well-known/ accessible)
+<FilesMatch "(^#.*#|\.(bak|conf|dist|env|fla|in[ci]|log|orig|psd|sh|sql|sw[op]|zip)|~)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_mime.c>
+  AddType "text/markdown; charset=utf-8" .md
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Block access to hidden directories/files except /.well-known/
+  RewriteRule ^\.(?!well-known(/|$)) - [F,L]
+  RewriteRule /(?:^|\.)(?:git|env|svn|hg|ratelimit)(?:/|$) - [F,L,NC]
+
+  # Lightweight App-Level WAF: block common vulnerability scanners & CMS probes
+  RewriteCond %{HTTP_USER_AGENT} (sqlmap|nikto|acunetix|nessus|masscan|zgrab|dirbuster|gobuster|wpscan|nuclei|havij|netsparker|openvas) [NC]
+  RewriteRule .* - [F,L]
+
+  RewriteCond %{REQUEST_URI} ^/(wp-admin|wp-login\.php|wp-content|wp-includes|xmlrpc\.php|phpmyadmin|pma|adminer|cgi-bin) [NC]
+  RewriteRule .* - [F,L]
+
+  # Block common SQLi / path traversal / XSS query-string probes
+  RewriteCond %{QUERY_STRING} (\.\./|\.\.\\|etc/passwd|boot\.ini|union(\s|%20)+select|concat\s*\(|<script|javascript:|base64_encode|eval\s*\() [NC]
+  RewriteRule .* - [F,L]
+
+  # Serve Markdown summary when an AI agent explicitly requests Accept: text/markdown on homepage
+  RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+  RewriteCond %{REQUEST_URI} ^/(index\.html)?$ [NC]
+  RewriteRule ^.*$ /index.md [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Core HTTP Security Headers
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Permitted-Cross-Domain-Policies "none"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), payment=(), usb=(), camera=(self)"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+  Header unset X-Powered-By
+  Header unset Server
+
+  # Advertise llms.txt & Markdown alternate via RFC 8288 Link headers on homepage & about page
+  <FilesMatch "^(index\.html|about\.html)$">
+    Header always append Link "</llms.txt>; rel=\"describedby\"; type=\"text/markdown\""
+    Header always append Link "</index.md>; rel=\"alternate\"; type=\"text/markdown\""
+    Header always merge Vary "Accept"
+  </FilesMatch>
+
+  <Files "index.md">
+    Header always set Content-Type "text/markdown; charset=utf-8"
+    Header always set Content-Disposition "inline"
+    Header always merge Vary "Accept"
+  </Files>
+
+  <Files "llms.txt">
+    Header always set Content-Type "text/plain; charset=utf-8"
+  </Files>
+</IfModule>

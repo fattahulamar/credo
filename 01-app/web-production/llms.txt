@@ -1,0 +1,26 @@
+# credo*
+
+> credo* (https://credo.web.id) adalah platform web gratis untuk portofolio visual, AI Diary privat, pemetaan pola keahlian (Archetype & Career Fit), dan ekspor CV ramah ATS bagi fresh graduate, profesional early-career, dan talenta muda Indonesia (usia 21–27 tahun).
+
+credo* dibangun secara independen di Indonesia (tahap beta, gratis digunakan, dengan opsi dukungan sukarela via Trakteer) untuk membantu pengguna mendokumentasikan langkah harian dan proyek lintas bidang (termasuk profil jack-of-all-trades) agar tidak tercecer dan siap dikonversi menjadi portofolio maupun CV profesional kapan saja.
+
+## Fitur Utama
+
+- **AI Diary Privat**: Mencatat progres harian secara santai; AI otomatis mengelompokkan kategori & sub-kategori keahlian. Percakapan privat dan hanya masuk Daily Logs jika dikonfirmasi pengguna.
+- **Impor CV PDF ke Showcase**: Memindai riwayat kerja & sertifikat dari CV PDF lama menjadi kartu pengalaman editorial (Editorial Experience Cards) tanpa perlu foto.
+- **Showcase Profesional vs Non-Profesional**: Tata letak Bento Grid yang memisahkan rekam jejak karier dari karya hobi/personal.
+- **Peta Arah (Archetype & Career Fit)**: Statistik aktivitas lintas kategori untuk membaca pola keahlian dan rekomendasi posisi pekerjaan yang relevan.
+- **Pratinjau & Poles CV ATS dengan AI**: Menyimpan Nama Lengkap Asli secara privat khusus header CV, memoles kalimat pengalaman dengan AI tanpa mengarang fakta, dan mengekspor PDF ramah ATS.
+- **Bilingual**: Mendukung Bahasa Indonesia (ID) dan Bahasa Inggris (EN).
+
+## Halaman Penting
+
+- [Aplikasi Utama credo*](https://credo.web.id/): Masuk atau daftar gratis untuk mulai menggunakan AI Diary, Showcase, dan ekspor CV ATS.
+- [Tentang & Kontak credo*](https://credo.web.id/about.html): Ringkasan produk, latar belakang, fitur lengkap, dan kontak resmi.
+- [Kebijakan Privasi](https://credo.web.id/privacy.html): Transparansi data akun, privasi AI Diary, penyimpanan Supabase/Hostinger, dan hak penghapusan akun permanen.
+- [Syarat & Ketentuan](https://credo.web.id/terms.html): Kepemilikan hak cipta karya, aturan konten, kuota harian AI, dan dukungan sukarela.
+
+## Kontak & Profil Resmi
+
+- Email: admin@credo.web.id
+- Trakteer: https://trakteer.id/credo

@@ -1,0 +1,71 @@
+{
+  "slug": "ep02_jack_of_all_trades",
+  "episode_code": "EP 02",
+  "pill_label": "CREDO.WEB.ID",
+  "title": "Capek Jadi Jack of All Trades yang Bingung Nulis Role di CV?",
+  "voice": "Charon",
+  "vo_speed": 1.18,
+  "voice_style": "warm, clear, brisk and engaging young Indonesian male founder storytelling for Instagram Reels, natural conversational flow with steady lively pace and no long pauses, clean studio podcast mic tone",
+  "beats": [
+    {
+      "eyebrow": "KERESAHAN USIA 21–27",
+      "headline_line1": "Bisa desain, bisa nulis,",
+      "headline_line2": "tapi ngerasa gak ahli?",
+      "body_line1": "Banyak dari kita gak punya satu jalur lurus.",
+      "body_line2": "Dan itu sering bikin minder pas lihat LinkedIn.",
+      "visual": "illustration",
+      "illustration": "assets/scenes/ep02_b1_multi_skill.jpg",
+      "image_prompt": "The young Indonesian man holding a blank minimalist smartphone looking pensively upward at a paintbrush, fountain pen nib, and bar-chart card floating apart along separate wavy dotted ink paths.",
+      "vo_text": "Bisa desain sedikit, nulis sedikit, ngulik data sedikit, tapi malah ngerasa gak ahli di mana-mana? Tenang, kamu gak sendirian."
+    },
+    {
+      "eyebrow": "SALAH PAHAM BESAR",
+      "headline_line1": "Masalahnya bukan kamu",
+      "headline_line2": "gak fokus atau kurang jago.",
+      "body_line1": "Justru kombinasi skill lintas bidang itu mahal,",
+      "body_line2": "kalau kamu tahu cara membacanya sebagai pola.",
+      "visual": "illustration",
+      "illustration": "assets/scenes/ep02_b2_connect_dots.jpg",
+      "image_prompt": "The young Indonesian man smiling gently while holding an open terracotta notebook and tracing a single terracotta dotted constellation arc linking a paintbrush, fountain pen nib, and bar-chart around a centered star.",
+      "vo_text": "Masalahnya bukan kamu gak fokus. Justru kombinasi skill lintas bidang itu dicari banget, asalkan kamu tahu pola besarnya."
+    },
+    {
+      "eyebrow": "ARCHETYPE & CAREER FIT",
+      "headline_line1": "Catat aja dulu semua,",
+      "headline_line2": "biar polanya kelihatan.",
+      "body_line1": "Di credo*, setiap log & karyamu dipetakan",
+      "body_line2": "jadi Archetype & rekomendasi karier yang cocok.",
+      "visual": "screenshot",
+      "screenshot": "assets/screens/screen_desktop_profile.png",
+      "screenshot_url_label": "credo.web.id  ·  Peta Arah & Archetype",
+      "screenshot_caption": "TAMPILAN ASLI  ·  PETA ARAH ARCHETYPE CREDO*",
+      "vo_text": "Di Kredo, kamu cukup catat aja dulu progres dan karyamu. Pelan-pelan sistem memetakan pola keahlianmu jadi Archetype dan rekomendasi posisi kerja yang cocok."
+    },
+    {
+      "eyebrow": "PRO VS NON-PRO",
+      "headline_line1": "Karya kerja & hobi",
+      "headline_line2": "dipisah otomatis.",
+      "body_line1": "Rekruter cuma lihat sisi profesionalmu di CV,",
+      "body_line2": "sisi personalmu tetap punya rumah sendiri.",
+      "visual": "screenshot",
+      "screenshot": "assets/screens/screen_showcase_bento.png",
+      "secondary_screenshot": "assets/screens/screen_mobile_profile.png",
+      "screenshot_url_label": "credo.web.id  ·  Showcase Profesional",
+      "screenshot_caption": "SHOWCASE PROFESIONAL VS NON-PROFESIONAL",
+      "vo_text": "Karya profesional dan hobi juga dipisah otomatis. Jadi pas butuh melamar kerja, CV kamu tetap fokus dan tajam."
+    },
+    {
+      "eyebrow": "TEMUKAN ARAHMU",
+      "headline_line1": "Cek pola keahlianmu",
+      "headline_line2": "hari ini, gratis.",
+      "cta": "Coba di credo.web.id",
+      "visual": "screenshot",
+      "screenshot": "assets/screens/screen_cv_polish.png",
+      "screenshot_url_label": "credo.web.id  ·  Export CV ATS + AI Polish",
+      "screenshot_caption": "1 KLIK EXPORT CV ATS  ·  CREDO.WEB.ID",
+      "vo_text": "Coba petakan pola keahlianmu hari ini secara gratis di kredo dot web dot id."
+    }
+  ],
+  "caption_ig": "Pernah gak ngerasa bisa banyak hal, tapi pas ditanya \"kamu mau melamar posisi apa?\" langsung nge-blank?\n\nDi umur 21–27, jadi jack of all trades sering bikin kita minder sama orang yang jalurnya lurus. Padahal kombinasi skill lintas bidang justru jadi kekuatan besar — asal terdokumentasi dengan rapi.\n\nDi credo*, semua catatan harian dan karyamu otomatis dipetakan ke Archetype & rekomendasi karier (Career Fit), sekaligus dipisah antara Showcase Profesional dan Hobi.\n\nCoba gratis di credo.web.id (link di bio). Kamu sekarang lagi kombinasi skill apa aja?\n\n#jackofalltrades #karir #freshgraduate #earlycareer #portofolio #credo",
+  "caption_tiktok": "Bisa banyak hal bukan berarti kamu gak fokus. Seringnya cuma belum kelihatan polanya.\n\nDi credo*, catatan harian & karyamu dipetakan otomatis jadi Archetype dan rekomendasi kerja yang paling cocok. Gratis di credo.web.id.\n\n#jackofalltrades #karir #freshgraduate #portofolio #credo"
+}

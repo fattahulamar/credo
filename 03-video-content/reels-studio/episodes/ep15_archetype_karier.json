@@ -1,0 +1,53 @@
+{
+  "slug": "ep15_archetype_karier",
+  "episode_code": "EP 15",
+  "pill_label": "CREDO.WEB.ID",
+  "theme": "dark",
+  "category_pillar": "hardselling",
+  "title": "Bingung Cocok Kerja Apa? Biar Pola Catatan Harianmu yang Jawab",
+  "voice": "Charon",
+  "vo_speed": 1.18,
+  "voice_style": "warm, clear, brisk and confident young Indonesian male founder storytelling for Instagram Reels, natural conversational flow with steady lively pace and no long pauses, clean studio podcast mic tone",
+  "beats": [
+    {
+      "eyebrow": "PERTANYAAN UMUR 20-AN",
+      "headline_line1": "Masih bingung sebenernya",
+      "headline_line2": "kamu cocok kerja apa?",
+      "visual": "illustration",
+      "illustration": "assets/scenes/ep15_b1_career_crossroads.jpg",
+      "vo_text": "Kalau kamu umur dua puluhan dan masih sering bingung, sebenernya aku cocoknya kerja di bidang apa ya — kamu gak sendirian. Tes kepribadian sekali isi sering cuma bikin tambah ragu."
+    },
+    {
+      "eyebrow": "POLA DARI AKSI NYATA",
+      "headline_line1": "Bukan tebakan tes sekali isi,",
+      "headline_line2": "tapi pola dari hal yang kamu kerjakan.",
+      "visual": "illustration",
+      "illustration": "assets/scenes/ep15_b2_diary_patterns.jpg",
+      "vo_text": "Jati diri karier itu gak ketemu dari mikir semalaman. Dia muncul pelan-pelan dari pola proyek, catatan harian, dan masalah yang paling sering bikin kamu betah mengerjakannya."
+    },
+    {
+      "eyebrow": "ARCHETYPE & TITLE DI CREDO*",
+      "headline_line1": "Catat progresmu, lihat",
+      "headline_line2": "archetype dan peran cocokmu.",
+      "visual": "screenshot",
+      "screenshot": "assets/screens/screen_desktop_profile.png",
+      "secondary_screenshot": "assets/screens/screen_mobile_profile.png",
+      "screenshot_url_label": "credo.web.id  ·  Profil, Title & Archetype",
+      "screenshot_caption": "TAMPILAN ASLI  ·  POLA KEAHLIAN & ARCHETYPE KARIER",
+      "vo_text": "Di Kredo, setiap catatan harian dan karya yang kamu simpan otomatis membangun peta keahlianmu — lengkap dengan Title bertingkat dan rekomendasi peran profesional yang paling cocok sama polamu."
+    },
+    {
+      "eyebrow": "TEMUKAN ARAHMU",
+      "headline_line1": "Mulai catat hari ini,",
+      "headline_line2": "biar datamu yang bicara.",
+      "cta": "Cek Archetype-mu · credo.web.id",
+      "visual": "screenshot",
+      "screenshot": "assets/screens/screen_showcase_bento.png",
+      "screenshot_url_label": "credo.web.id  ·  Showcase & Statistik Karier",
+      "screenshot_caption": "GRATIS DI CREDO.WEB.ID  ·  LINK DI BIO",
+      "vo_text": "Gak perlu nebak-nebak arah karier sendirian lagi. Mulai bangun jejakmu gratis hari ini di Kredo dot web dot id — link ada di bio."
+    }
+  ],
+  "caption_ig": "Masih sering bingung di umur 20-an: \"Sebenernya aku cocok kerja di bidang apa ya?\"\n\nTes kepribadian sekali isi sering terasa terlalu umum. Arah karier yang paling akurat justru muncul dari pola nyata: proyek, catatan harian, dan masalah yang konsisten kamu kerjakan dari waktu ke waktu.\n\nDi credo*, kamu cukup catat progresmu secara rutin:\n- AI Diary membantu merapikan catatan harianmu jadi jejak yang terukur\n- Title keahlian naik tingkat dari Bronze ke Silver dan Gold sesuai konsistensimu\n- Statistik Archetype memetakan peran profesional yang paling cocok dengan pola karyamu\n- Semua karya langsung tersusun rapi jadi Bento Showcase siap bagikan\n\nCoba gratis sekarang di credo.web.id (link di bio) dan lihat pola keahlianmu sendiri.\n\n#arahkarir #personalbranding #portofolio #earlycareer #freshgraduate #credo",
+  "caption_tiktok": "Bingung cocok kerja di bidang apa? Jangan cuma nebak dari tes sekali isi.\n\nDi credo.web.id, setiap catatan harian & karya yang kamu simpan otomatis dipetakan jadi Title bertingkat, Bento Showcase, dan Archetype peran karier yang paling cocok buatmu.\n\nCoba gratis sekarang di credo.web.id (link di bio)!\n\n#arahkarir #portofolio #earlycareer #freshgraduate #credo"
+}

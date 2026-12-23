@@ -1,0 +1,59 @@
+{
+  "slug": "ep10_upload_cv_otomatis",
+  "episode_code": "EP 10",
+  "pill_label": "CREDO.WEB.ID",
+  "theme": "light",
+  "category_pillar": "hardselling",
+  "title": "Males Input Portofolio dari Nol? Upload CV PDF Lamamu, Jadi Rapi dalam 1 Menit",
+  "voice": "Charon",
+  "vo_speed": 1.18,
+  "voice_style": "warm, clear, brisk and engaging young Indonesian male founder storytelling for Instagram Reels, natural conversational flow with steady lively pace and no long pauses, clean studio podcast mic tone",
+  "beats": [
+    {
+      "eyebrow": "MASALAH KLASIK PORTOFOLIO",
+      "headline_line1": "Pengen punya portofolio,",
+      "headline_line2": "tapi mager input dari nol?",
+      "body_line1": "Baru bayangin mindahin riwayat magang, proyek,",
+      "body_line2": "dan pengalaman satu-satu aja udah keburu capek.",
+      "visual": "illustration",
+      "illustration": "assets/scenes/ep01_b2_scattered.jpg",
+      "vo_text": "Jujur aja, alasan paling sering kita nunda bikin portofolio online itu bukan gak punya karya — tapi mager banget harus ngetik ulang semua pengalaman dari CV lama satu per satu."
+    },
+    {
+      "eyebrow": "IMPOR CV PDF OTOMATIS",
+      "headline_line1": "Upload CV PDF lamamu,",
+      "headline_line2": "biar AI yang rapihin.",
+      "body_line1": "Riwayat kerja, magang, sampai proyek langsung",
+      "body_line2": "berubah jadi kartu rapi di Showcase Profesionalmu.",
+      "visual": "illustration",
+      "illustration": "assets/scenes/ep02_b2_connect_dots.jpg",
+      "vo_text": "Di Kredo, kamu gak perlu mulai dari halaman kosong. Cukup upload file PDF CV lamamu — AI langsung membaca dan menyusun semua riwayat pengalamanmu jadi kartu Showcase yang rapi dalam hitungan detik."
+    },
+    {
+      "eyebrow": "SHOWCASE RAPI & TERPISAH",
+      "headline_line1": "Karya kerja dan hobi",
+      "headline_line2": "punya rumah masing-masing.",
+      "body_line1": "Tinggal tambahin foto, link, atau progres mingguan —",
+      "body_line2": "semua bukti kerjamu langsung siap dibagikan.",
+      "visual": "screenshot",
+      "screenshot": "assets/screens/screen_showcase_bento.png",
+      "secondary_screenshot": "assets/screens/screen_mobile_profile.png",
+      "screenshot_url_label": "credo.web.id  ·  Bento Showcase Pro & Hobi",
+      "screenshot_caption": "TAMPILAN ASLI  ·  SHOWCASE PROFESIONAL & NON-PRO",
+      "vo_text": "Setelah masuk, kamu tinggal tambahin foto karya, link proyek, atau catatan progres mingguan. Karya profesionalmu tetap terpisah rapi dari ruang hobi non-profesional."
+    },
+    {
+      "eyebrow": "SIAP LAMAR KAPAN AJA",
+      "headline_line1": "1 klik poles AI, langsung",
+      "headline_line2": "jadi CV ramah ATS.",
+      "cta": "Upload CV Lamamu · credo.web.id",
+      "visual": "screenshot",
+      "screenshot": "assets/screens/screen_cv_polish.png",
+      "screenshot_url_label": "credo.web.id  ·  Export CV ATS + AI Polish",
+      "screenshot_caption": "GRATIS DI CREDO.WEB.ID  ·  LINK DI BIO",
+      "vo_text": "Dan pas tiba-tiba ada lowongan impian, tinggal satu klik poles AI buat export CV baru yang ramah ATS. Coba gratis sekarang di kredo dot web dot id."
+    }
+  ],
+  "caption_ig": "Alasan paling sering kita nunda bikin portofolio online biasanya cuma satu: mager mindahin riwayat pengalaman dari CV lama satu per satu.\n\nDi credo*, kamu gak perlu mulai dari halaman kosong:\n1. Upload file PDF CV lamamu di menu profil\n2. AI langsung ekstrak riwayat kerja, magang, & proyek jadi kartu rapi di Bento Showcase\n3. Karya Profesional & Hobi Non-Profesional terpisah otomatis\n4. Kapan pun ada loker impian, tinggal 1 klik poles AI buat export CV baru yang ramah ATS\n\nGratis, dibuat khusus buat kamu umur 21–27 yang mau rekam jejak karier dan hobimu rapi di satu tempat.\n\nCoba upload CV lamamu sekarang di credo.web.id (link di bio). Kalau ada fitur yang kurang, tulis aja di komentar ya.\n\n#portofolio #cvats #freshgraduate #earlycareer #tipskarir #credo",
+  "caption_tiktok": "Males bikin portofolio online karena mager input ulang dari nol?\n\nDi credo.web.id, cukup upload PDF CV lamamu — AI langsung rapihin jadi Bento Showcase Profesional (terpisah dari hobi) + bisa 1 klik poles AI buat export CV ramah ATS.\n\nGratis di credo.web.id (link di bio). Cobain sekarang!\n\n#portofolio #cvats #freshgraduate #karir #credo"
+}

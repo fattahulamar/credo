@@ -1,0 +1,12 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 560'>
+  <rect width='800' height='560' fill='#121215'/>
+  <path d='M120 410 C 180 260, 290 320, 350 210 C 420 100, 560 220, 680 140' fill='none' stroke='#A74B31' stroke-width='10' stroke-linecap='round'/>
+  <circle cx='120' cy='410' r='12' fill='#F4F4F6'/>
+  <circle cx='680' cy='140' r='14' fill='#A74B31'/>
+  <rect x='80' y='70' width='270' height='118' rx='20' fill='#1C1C21' stroke='#2E2E37'/>
+  <text x='108' y='112' fill='#A1A1AA' font-family='sans-serif' font-size='15'>Sunday 10K · Dago Loop</text>
+  <text x='108' y='158' fill='#F4F4F6' font-family='sans-serif' font-size='36' font-weight='800'>52:14 <tspan fill='#A74B31' font-size='20'>PB</tspan></text>
+  <rect x='450' y='370' width='270' height='118' rx='20' fill='#1C1C21' stroke='#2E2E37'/>
+  <text x='478' y='412' fill='#A1A1AA' font-family='sans-serif' font-size='15'>Rata-rata Pace</text>
+  <text x='478' y='458' fill='#A74B31' font-family='sans-serif' font-size='36' font-weight='800'>5:13 /km</text>
+</svg>

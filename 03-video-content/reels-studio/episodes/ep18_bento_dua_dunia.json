@@ -1,0 +1,53 @@
+{
+  "slug": "ep18_bento_dua_dunia",
+  "episode_code": "EP 18",
+  "pill_label": "CREDO.WEB.ID",
+  "theme": "light",
+  "category_pillar": "hardselling",
+  "title": "Satu Akun, Dua Dunia: Pisahkan Portofolio Kerja & Jurnal Hobimu Biar Rapi",
+  "voice": "Charon",
+  "vo_speed": 1.18,
+  "voice_style": "warm, clear, brisk and engaging young Indonesian male founder storytelling for Instagram Reels, natural conversational flow with steady lively pace and no long pauses, clean studio podcast mic tone",
+  "beats": [
+    {
+      "eyebrow": "MASALAH MEDSOS SEKARANG",
+      "headline_line1": "Mau pamer kerjaan takut kaku,",
+      "headline_line2": "posting hobi takut gak pro.",
+      "visual": "illustration",
+      "illustration": "assets/scenes/ep18_b1_split_identity.jpg",
+      "vo_text": "Sering bingung gak sih? Di LinkedIn rasanya terlalu kaku buat cerita soal hobi, tapi di Instagram rasanya terlalu santai buat naro link portofolio kerja yang serius."
+    },
+    {
+      "eyebrow": "SATU RUMAH, DUA RUANGAN",
+      "headline_line1": "Kerjaan dan hobi sama penting,",
+      "headline_line2": "cuma butuh ruang terpisah.",
+      "visual": "illustration",
+      "illustration": "assets/scenes/ep18_b2_two_rooms.jpg",
+      "vo_text": "Padahal dua-duanya adalah bagian dari dirimu. Solusinya bukan bikin tiga akun berbeda yang ujung-ujungnya gak keurus, tapi punya satu tempat yang otomatis memisahkan keduanya."
+    },
+    {
+      "eyebrow": "BENTO SHOWCASE DI CREDO*",
+      "headline_line1": "Tab Profesional untuk rekruter,",
+      "headline_line2": "tab Non-Pro untuk hobimu.",
+      "visual": "screenshot",
+      "screenshot": "assets/screens/screen_showcase_bento.png",
+      "secondary_screenshot": "assets/screens/screen_mobile_profile.png",
+      "screenshot_url_label": "credo.web.id  ·  Bento Showcase Pro & Non-Pro",
+      "screenshot_caption": "TAMPILAN ASLI  ·  SHOWCASE PROFESIONAL & HOBI TERPISAH",
+      "vo_text": "Di Kredo, kamu dapat Bento Showcase dengan dua ruang terpisah: proyek kerja, sertifikat, dan pengalaman ada di tab Profesional; sedangkan gym, foto, dan hobi aman di tab Non-Profesional."
+    },
+    {
+      "eyebrow": "EXPORT TANPA KEBOCORAN",
+      "headline_line1": "Export CV ATS tetap bersih,",
+      "headline_line2": "hobi tetap punya tempatnya.",
+      "cta": "Buat Bento-mu · credo.web.id",
+      "visual": "screenshot",
+      "screenshot": "assets/screens/screen_cv_polish.png",
+      "screenshot_url_label": "credo.web.id  ·  Export CV ATS Profesional",
+      "screenshot_caption": "GRATIS DI CREDO.WEB.ID  ·  LINK DI BIO",
+      "vo_text": "Jadi pas kamu export CV ramah ATS, isinya cuma rekam jejak profesional yang tajam — gak bakal kecampur catatan hobimu. Cobain gratis di Kredo dot web dot id, link di bio."
+    }
+  ],
+  "caption_ig": "Di LinkedIn rasanya terlalu kaku buat cerita soal hobi. Di Instagram rasanya terlalu santai buat menaruh portofolio kerja. Ujung-ujungnya, rekam jejak kita malah tercecer di mana-mana.\n\nDi credo*, kamu cukup punya 1 akun dengan 2 ruang yang otomatis terpisah:\n1. Tab Profesional: khusus proyek kerja, magang, sertifikat PDF, & riwayat CV — siap dibagikan ke rekruter\n2. Tab Non-Profesional: khusus hobi, olahraga, foto, & milestone pribadi bebas tekanan\n3. Export CV ATS 1 klik: hanya mengambil rekam jejak Profesionalmu, bersih dan siap lamar kerja\n\nSatu rumah untuk seluruh dirimu — tanpa bikin kerjaan dan hobi saling tabrakan.\n\nCobain gratis sekarang di credo.web.id (link di bio).\n\n#portofolio #personalbranding #cvats #worklifebalance #earlycareer #credo",
+  "caption_tiktok": "LinkedIn terlalu kaku buat hobi, Instagram terlalu santai buat portofolio kerja?\n\nDi credo.web.id, kamu dapat 1 akun dengan 2 Bento Showcase terpisah: tab Profesional buat rekruter + Export CV ATS, dan tab Non-Profesional buat arsip hobimu.\n\nCoba gratis di credo.web.id (link di bio)!\n\n#portofolio #cvats #personalbranding #earlycareer #credo"
+}

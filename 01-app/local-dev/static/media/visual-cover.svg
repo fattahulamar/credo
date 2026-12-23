@@ -1,0 +1,17 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 560'>
+  <rect width='800' height='560' fill='#16161A'/>
+  <rect x='80' y='80' width='290' height='400' rx='22' fill='#F4F4F6'/>
+  <rect x='108' y='112' width='234' height='160' rx='14' fill='#101012'/>
+  <circle cx='225' cy='192' r='44' fill='#A74B31'/>
+  <text x='108' y='320' fill='#101012' font-family='sans-serif' font-size='28' font-weight='800'>Kopi &amp; Aksara</text>
+  <text x='108' y='354' fill='#52525B' font-family='sans-serif' font-size='16'>Brand Identity &amp; Kemasan</text>
+  <rect x='108' y='390' width='110' height='34' rx='17' fill='#101012'/>
+  <text x='163' y='412' text-anchor='middle' fill='#A74B31' font-family='monospace' font-size='13' font-weight='700'>2026</text>
+  <rect x='410' y='120' width='310' height='150' rx='20' fill='#202026' stroke='#35353F' stroke-width='2'/>
+  <text x='440' y='175' fill='#A74B31' font-family='monospace' font-size='16' font-weight='700'>TYPOGRAPHY SYSTEM</text>
+  <text x='440' y='225' fill='#F4F4F6' font-family='sans-serif' font-size='38' font-weight='800'>Aa Bb Cc</text>
+  <rect x='410' y='300' width='310' height='150' rx='20' fill='#202026' stroke='#35353F' stroke-width='2'/>
+  <circle cx='470' cy='375' r='30' fill='#101012' stroke='#52525B' stroke-width='2'/>
+  <circle cx='545' cy='375' r='30' fill='#F4F4F6'/>
+  <circle cx='620' cy='375' r='30' fill='#A74B31'/>
+</svg>

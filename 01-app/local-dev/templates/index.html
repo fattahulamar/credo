@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>credo* — Progres kecil, cerita besar.</title>
+  <meta name="description" content="Platform portofolio visual, AI Diary, dan CV ramah ATS untuk fresh graduate, early-career, &amp; talenta muda Indonesia (21–27 tahun)." />
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="credo*" />
+  <link rel="canonical" href="https://credo.web.id/" />
+
+  <!-- Open Graph & Twitter Preview Cards -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="credo*" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:title" content="credo* — Progres kecil, cerita besar." />
+  <meta property="og:description" content="Rapikan jejak karya dan skill-mu jadi satu portofolio visual plus CV ramah ATS. Catat progres harian lewat AI Diary tanpa tekanan CV kaku." />
+  <meta property="og:url" content="https://credo.web.id/" />
+  <meta property="og:image" content="https://credo.web.id/static/media/og-cover.png?v=20261219a" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="credo* — Platform portofolio visual, AI Diary, dan CV ramah ATS untuk fresh graduate dan early-career Indonesia" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="credo* — Progres kecil, cerita besar." />
+  <meta name="twitter:description" content="Rapikan jejak karya dan skill-mu jadi satu portofolio visual plus CV ramah ATS. Catat progres harian lewat AI Diary tanpa tekanan CV kaku." />
+  <meta name="twitter:image" content="https://credo.web.id/static/media/og-cover.png?v=20261219a" />
+
+  <!-- Complete Favicon Suite & PWA Manifest -->
+  <link rel="icon" type="image/svg+xml" href="/static/media/favicon.svg?v=20261219a" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/media/favicon-32x32.png?v=20261219a" />
+  <link rel="shortcut icon" href="/static/media/favicon.ico?v=20261219a" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/media/apple-touch-icon.png?v=20261219a" />
+  <link rel="manifest" href="/static/site.webmanifest?v=20261219a" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/vendor/driver.css?v=20261219a" />
+  <link rel="stylesheet" href="/static/css/app.css?v=20261219a" />
+  <style>
+    #appLaunchSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000000;
+      transition: opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.34s ease;
+    }
+    #appLaunchSplash svg {
+      width: min(204px, 50vw);
+      height: auto;
+      display: block;
+      animation: credoSplashPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #appLaunchSplash.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    @keyframes credoSplashPop {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Global Top Loading Progress Bar -->
+  <div id="globalLoadingBar" class="global-loading-bar" role="progressbar" aria-hidden="true"></div>
+  <!-- Full-Black Crisp Vector App Launch Splash -->
+  <div id="appLaunchSplash" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" shape-rendering="geometricPrecision" role="img" aria-label="credo*"><path d="M40.40 84.15Q33.97 84.15 29.04 82.35Q24.12 80.55 20.81 77.19Q17.50 73.83 15.75 69.10Q14.00 64.37 14.00 58.50Q14.00 52.45 15.75 47.53Q17.50 42.61 20.81 39.01Q24.12 35.42 28.95 33.48Q33.78 31.54 40.02 31.54Q46.27 31.54 50.81 33.52Q55.35 35.51 58.24 39.11Q61.12 42.70 62.16 47.43L48.06 52.16Q47.78 49.04 46.55 47.05Q45.32 45.07 43.38 44.17Q41.44 43.27 39.17 43.27Q36.80 43.27 35.01 44.22Q33.21 45.16 31.98 47.05Q30.75 48.95 30.09 51.64Q29.42 54.34 29.42 57.84Q29.42 62.86 30.70 66.21Q31.98 69.57 34.49 71.28Q36.99 72.98 40.59 72.98Q44.28 72.98 46.36 71.47Q48.44 69.95 49.39 67.73Q50.33 65.50 50.52 63.33L63.77 66.26Q63.39 69.76 61.93 73.03Q60.46 76.29 57.62 78.80Q54.78 81.31 50.57 82.73Q46.36 84.15 40.40 84.15ZM66.89 82.82L66.89 59.64L66.89 32.86L79.38 32.86L79.67 49.80L81.56 49.80Q82.22 43.17 84.07 39.25Q85.91 35.32 89.37 33.52Q92.82 31.73 97.93 31.73Q98.69 31.73 99.63 31.77Q100.58 31.82 101.81 32.01L101.24 48.28Q99.73 47.53 97.98 47.29Q96.23 47.05 94.90 47.05Q91.21 47.05 88.51 48.47Q85.82 49.89 84.26 52.83Q82.69 55.76 82.22 60.21L82.22 82.82ZM128.87 84.15Q122.62 84.15 117.70 82.49Q112.78 80.83 109.33 77.62Q105.88 74.40 104.08 69.67Q102.28 64.94 102.28 58.79Q102.28 52.83 104.03 47.81Q105.78 42.80 109.05 39.15Q112.31 35.51 117.09 33.52Q121.87 31.54 127.83 31.54Q133.88 31.54 138.47 33.48Q143.06 35.42 146.04 39.20Q149.02 42.99 150.44 48.43Q151.86 53.87 151.39 60.87L112.31 61.15L112.31 53.20L142.68 52.92L137.29 56.61Q137.95 51.88 136.72 48.90Q135.49 45.92 133.13 44.55Q130.76 43.17 128.02 43.17Q124.71 43.17 122.20 44.97Q119.69 46.77 118.27 50.18Q116.85 53.58 116.85 58.50Q116.85 66.26 120.21 69.76Q123.57 73.26 128.78 73.26Q131.33 73.26 133.03 72.55Q134.74 71.84 135.82 70.76Q136.91 69.67 137.53 68.34Q138.14 67.02 138.52 65.79L151.77 68.63Q151.01 72.13 149.36 74.97Q147.70 77.81 144.91 79.89Q142.12 81.97 138.19 83.06Q134.26 84.15 128.87 84.15ZM174.95 84.15Q168.71 84.15 164.02 80.98Q159.34 77.81 156.69 71.89Q154.04 65.98 154.04 57.75Q154.04 50.18 156.31 44.31Q158.58 38.44 163.08 35.08Q167.57 31.73 174.19 31.73Q178.92 31.73 182.19 33.43Q185.45 35.13 187.63 38.54Q189.81 41.94 191.13 47.15L193.50 47.15Q192.83 43.93 192.27 41.05Q191.70 38.16 191.37 35.65Q191.04 33.14 191.04 31.25L191.04 14.69L206.36 14.69L206.36 58.41L206.36 82.82L193.87 82.82L193.69 68.06L191.60 68.06Q190.56 73.74 188.34 77.29Q186.12 80.83 182.76 82.49Q179.40 84.15 174.95 84.15ZM180.44 71.84Q183.37 71.84 185.41 70.57Q187.44 69.29 188.67 67.30Q189.90 65.32 190.47 63.04Q191.04 60.77 191.04 58.79L191.04 56.80Q191.04 55.00 190.56 53.20Q190.09 51.41 189.19 49.70Q188.29 48.00 186.97 46.68Q185.64 45.35 183.89 44.59Q182.14 43.84 180.06 43.84Q176.94 43.84 174.71 45.54Q172.49 47.24 171.31 50.37Q170.12 53.49 170.12 57.75Q170.12 62.00 171.35 65.17Q172.58 68.34 174.95 70.09Q177.32 71.84 180.44 71.84ZM237.12 84.15Q229.55 84.15 223.73 81.21Q217.91 78.28 214.60 72.41Q211.28 66.55 211.28 57.75Q211.28 48.95 214.60 43.13Q217.91 37.31 223.77 34.42Q229.64 31.54 237.21 31.54Q244.78 31.54 250.65 34.47Q256.51 37.40 259.83 43.22Q263.14 49.04 263.14 57.84Q263.14 66.83 259.73 72.70Q256.32 78.56 250.41 81.35Q244.50 84.15 237.12 84.15ZM237.59 73.07Q241.00 73.07 243.27 71.51Q245.54 69.95 246.67 66.73Q247.81 63.52 247.81 58.79Q247.81 53.77 246.58 50.32Q245.35 46.86 242.94 45.02Q240.52 43.17 236.74 43.17Q233.52 43.17 231.20 44.74Q228.88 46.30 227.75 49.51Q226.61 52.73 226.61 57.56Q226.61 65.32 229.50 69.20Q232.38 73.07 237.59 73.07Z" fill="#FFFFFF"/><path d="M279.03 51.60L268.06 43.65L278.18 34.47L277.99 33.62L264.37 32.20L268.25 18.86L280.36 25.95L280.93 25.48L278.09 11.85L292.19 11.85L289.35 25.48L290.01 25.95L301.74 18.86L306.00 32.29L292.47 33.62L292.28 34.47L302.31 43.65L291.24 51.60L285.56 39.01L284.71 39.01Z" fill="#A74B31"/></svg>
+  </div>
+  <script>window.__credoSplashAt=Date.now();setTimeout(function(){var s=document.getElementById('appLaunchSplash');if(s&&!s.classList.contains('is-hidden')){s.classList.add('is-hidden');setTimeout(function(){s.style.display='none';},380);}},2400);</script>
+  <div class="app-shell">
+    <!-- Global Header -->
+    <header class="global-header">
+      <div class="header-inner">
+        <button class="brand-btn" onclick="switchTab('home')" aria-label="credo* Beranda">
+          <span class="wordmark">credo<span class="wordmark-star">*</span></span>
+          <span class="brand-tag hide-xs">beta</span>
+        </button>
+
+        <div class="header-actions">
+          <button class="search-trigger" id="headerSearchBtn" onclick="openModal('searchModal')" aria-label="Pencarian Global">
+            <span class="icon-wrap" data-icon="search"></span>
+            <span class="search-trigger-text">Cari pengguna, karya, title...</span>
+            <kbd class="search-kbd hide-sm">/</kbd>
+          </button>
+
+          <div class="streak-pill streak-pill-static" id="headerStreakPill" title="Streak aktif harianmu">
+            <span class="icon-wrap streak-flame-icon" data-icon="flame"></span>
+            <span class="streak-fire" id="headerStreakText">1</span>
+          </div>
+
+          <button class="icon-btn notif-btn" id="headerNotifBtn" onclick="openNotificationsModal()" aria-label="Notifikasi" title="Notifikasi">
+            <span class="icon-wrap" data-icon="bell"></span>
+            <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Layout (Desktop Sidebar + Content + Optional Rail) -->
+    <div class="layout-grid">
+      <!-- Desktop/Tablet Sidebar Navigation -->
+      <aside class="desktop-sidebar" aria-label="Navigasi Utama">
+        <nav class="sidebar-nav">
+          <button class="nav-item" id="desktopNavHome" data-tab="home" onclick="switchTab('home')">
+            <span class="icon-wrap" data-icon="home"></span>
+            <span>Home</span>
+          </button>
+          <button class="nav-item active" id="desktopNavDiary" data-tab="diary" onclick="switchTab('diary')">
+            <span class="icon-wrap" data-icon="sparkles"></span>
+            <span>Diary</span>
+          </button>
+          <button class="nav-item" id="desktopNavProfile" data-tab="profile" onclick="openOwnProfile()">
+            <span class="icon-wrap" data-icon="user"></span>
+            <span>Profil</span>
+          </button>
+          <button class="nav-item" id="desktopNavGuide" data-tab="guide" onclick="switchTab('guide')">
+            <span class="icon-wrap" data-icon="book"></span>
+            <span>Guide</span>
+          </button>
+        </nav>
+
+        <button class="sidebar-create-btn" id="desktopCreateBtn" onclick="openCreateModal()">
+          <span class="icon-wrap" data-icon="plus"></span>
+          <span>Upload karya</span>
+        </button>
+
+        <div class="sidebar-mini-card" id="sidebarMiniCard"></div>
+        <div class="sidebar-footer-links">
+          <a id="footerPrivacyLink" href="/privacy.html" onclick="event.preventDefault();switchTab('privacy');">Kebijakan Privasi</a>
+          <span>·</span>
+          <a id="footerTermsLink" href="/terms.html" target="_blank" rel="noopener">Syarat &amp; Ketentuan</a>
+          <span>·</span>
+          <span>credo* beta</span>
+        </div>
+      </aside>
+
+      <!-- Active View Container -->
+      <main class="main-content" id="mainContent">
+        <div class="skeleton-stack" aria-label="Memuat credo*">
+          <div class="skeleton-line sk-title"></div>
+          <div class="skeleton-line sk-sub"></div>
+          <div class="skeleton-card">
+            <div class="skeleton-row">
+              <div class="skeleton-avatar"></div>
+              <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+                <div class="skeleton-line" style="width:45%;height:14px;"></div>
+                <div class="skeleton-line" style="width:28%;height:11px;"></div>
+              </div>
+            </div>
+            <div class="skeleton-line" style="width:100%;height:13px;"></div>
+            <div class="skeleton-line" style="width:82%;height:13px;"></div>
+          </div>
+          <div class="skeleton-card">
+            <div class="skeleton-row">
+              <div class="skeleton-avatar"></div>
+              <div style="flex:1;display:flex;flex-direction:column;gap:8px;">
+                <div class="skeleton-line" style="width:38%;height:14px;"></div>
+                <div class="skeleton-line" style="width:24%;height:11px;"></div>
+              </div>
+            </div>
+            <div class="skeleton-line" style="width:94%;height:13px;"></div>
+            <div class="skeleton-line" style="width:68%;height:13px;"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav" aria-label="Navigasi Mobile">
+      <button class="mobile-nav-btn" id="mobileNavHome" data-tab="home" onclick="switchTab('home')">
+        <span class="icon-wrap" data-icon="home"></span>
+        <span>Home</span>
+      </button>
+      <button class="mobile-nav-btn" id="mobileNavSearch" onclick="openModal('searchModal')">
+        <span class="icon-wrap" data-icon="search"></span>
+        <span>Search</span>
+      </button>
+      <button class="mobile-fab" id="mobileCreateBtn" onclick="openCreateModal()" aria-label="Upload karya">
+        <span class="icon-wrap" data-icon="plus"></span>
+      </button>
+      <button class="mobile-nav-btn active" id="mobileNavDiary" data-tab="diary" onclick="switchTab('diary')">
+        <span class="icon-wrap" data-icon="sparkles"></span>
+        <span>Diary</span>
+      </button>
+      <button class="mobile-nav-btn" id="mobileNavProfile" data-tab="profile" onclick="openOwnProfile()">
+        <span class="icon-wrap" data-icon="user"></span>
+        <span>Profil</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- 1. Global Search Modal -->
+  <div class="modal-backdrop" id="searchModal" onclick="backdropClose(event, 'searchModal')">
+    <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-label="Pencarian Global">
+      <div class="modal-head">
+        <h3>Cari di credo<span class="lime">*</span></h3>
+        <button class="icon-btn" onclick="closeModal('searchModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div class="search-modal-input-wrap">
+        <span class="icon-wrap" data-icon="search"></span>
+        <input type="text" id="globalSearchInput" autocomplete="off" placeholder="Ketik nama pengguna, judul karya, atau nama title..." oninput="renderSearchResults()" />
+      </div>
+      <div class="filter-row" id="searchFilterRow">
+        <button class="filter-pill active" onclick="setSearchFilter('all', this)">Semua</button>
+        <button class="filter-pill" onclick="setSearchFilter('teman_serupa', this)">Teman Serupa</button>
+        <button class="filter-pill" onclick="setSearchFilter('users', this)">Pengguna</button>
+      </div>
+      <div class="search-results" id="searchResultsBody"></div>
+    </div>
+  </div>
+
+  <!-- 2. Login / Sign Up Modal (Auth Gate) -->
+  <div class="modal-backdrop" id="authModal" onclick="backdropClose(event, 'authModal')">
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-label="Masuk atau Daftar">
+      <div class="modal-head">
+        <div>
+          <div class="wordmark wordmark-sm">credo<span class="wordmark-star">*</span></div>
+          <p class="muted-sub">Jangan cuma disimpen sendiri—masuk untuk mulai unggah progresmu.</p>
+        </div>
+        <button class="icon-btn" id="authCloseBtn" onclick="closeModal('authModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="authModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 3. Streak & Level Modal -->
+  <div class="modal-backdrop" id="streakModal" onclick="backdropClose(event, 'streakModal')">
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-label="Streak dan Level">
+      <div class="modal-head">
+        <h3>Streak Ring &amp; Level</h3>
+        <button class="icon-btn" onclick="closeModal('streakModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="streakModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 4. Unified Edit Profile Modal -->
+  <div class="modal-backdrop" id="editProfileModal" onclick="backdropClose(event, 'editProfileModal')">
+    <div class="modal-card modal-md" role="dialog" aria-modal="true" aria-label="Edit Profil">
+      <div class="modal-head">
+        <div>
+          <h3>Jadi dirimu sendiri.</h3>
+          <p class="muted-sub">Perbarui identitas, kontak, dan gelar pilihanmu.</p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('editProfileModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <form id="editProfileForm" onsubmit="submitEditProfile(event)" class="modal-form">
+        <div class="avatar-upload-row">
+          <div id="epAvatarPreview"></div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">Foto Profil</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <button type="button" id="epPickPhotoBtn" class="icon-btn media-icon-btn" onclick="openImagePicker('epAvatarCamera', 'epAvatarFile')" aria-label="Kamera / Galeri" title="Kamera / Galeri">
+                <span class="icon-wrap" data-icon="camera"></span>
+              </button>
+              <button type="button" id="epRemoveAvatarBtn" class="btn-ghost" style="padding:7px 11px;font-size:12.5px;" onclick="clearPendingAvatar()">Hapus</button>
+              <input id="epAvatarCamera" type="file" accept="image/*" capture="user" style="display:none;" onchange="handleAvatarFileSelect(event)" />
+              <input id="epAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" style="display:none;" onchange="handleAvatarFileSelect(event)" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="epName">Nama Tampilan</label>
+            <input id="epName" type="text" required maxlength="40" />
+          </div>
+          <div class="field">
+            <label for="epHandle">Username</label>
+            <input id="epHandle" type="text" required maxlength="30" />
+          </div>
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label for="epLegalName">Nama Lengkap Asli (Privat — Khusus Export CV)</label>
+            <span class="mono-tag" id="epLegalPrivateTag" style="font-size:10px;opacity:0.85;">PRIVAT</span>
+          </div>
+          <input id="epLegalName" type="text" maxlength="80" placeholder="Tidak terlihat orang lain, hanya untuk CV Profesional" />
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="epEmail">Email Kontak Publik (opsional)</label>
+            <input id="epEmail" type="email" maxlength="80" placeholder="nama@domain.com" />
+          </div>
+          <div class="field">
+            <label for="epWebsite">Website / Link</label>
+            <input id="epWebsite" type="text" maxlength="80" />
+          </div>
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label for="epBio">Bio Singkat</label>
+            <span class="char-counter" id="epBioCounter">0/120</span>
+          </div>
+          <textarea id="epBio" rows="3" maxlength="120" oninput="updateBioCounter()"></textarea>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="epProTitle">Gelar Profesional</label>
+            <select id="epProTitle"></select>
+          </div>
+          <div class="field">
+            <label for="epLifeTitle">Gelar Life / Hobi</label>
+            <select id="epLifeTitle"></select>
+          </div>
+        </div>
+        <div class="modal-actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="btn-danger-ghost" id="epLogoutTrigger" onclick="showLogoutConfirm(true)">Keluar (Logout)</button>
+          <div style="display:flex;gap:10px;">
+            <button type="button" class="btn-ghost" onclick="closeModal('editProfileModal')">Batal</button>
+            <button type="submit" class="btn-lime">Simpan Profil</button>
+          </div>
+        </div>
+        <div id="epLogoutConfirmBox" class="logout-confirm-box" style="display:none;">
+          <div style="font-size:13px;font-weight:700;">Yakin ingin keluar dari akun ini?</div>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <button type="button" class="btn-ghost" style="padding:6px 12px;font-size:12.5px;" onclick="showLogoutConfirm(false)">Batal</button>
+            <button type="button" class="btn-danger-solid" onclick="confirmLogoutFromProfile()">Ya, Keluar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Center "+" Action Modal ("Upload Karya") -->
+  <div class="modal-backdrop" id="createModal" onclick="backdropClose(event, 'createModal')">
+    <div class="modal-card modal-md" role="dialog" aria-modal="true" aria-label="Upload Karya">
+      <div class="modal-head">
+        <div>
+          <h3>Upload Karya</h3>
+          <p class="muted-sub">Unggah foto/kamera, video, atau file pendukung ke Showcase-mu.</p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('createModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="createModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 6. Portfolio Detail Modal (Showcase Step 3) -->
+  <div class="modal-backdrop" id="portfolioModal" onclick="backdropClose(event, 'portfolioModal')">
+    <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-label="Detail Karya">
+      <div class="modal-head">
+        <div>
+          <span class="mono-tag" id="pmCategoryTag">SHOWCASE</span>
+          <h3 id="pmTitle">Detail Karya</h3>
+        </div>
+        <button class="icon-btn" onclick="closeModal('portfolioModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="portfolioModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 7. AI Daily Log Review Modal -->
+  <div class="modal-backdrop" id="dailyLogModal" onclick="backdropClose(event, 'dailyLogModal')">
+    <div class="modal-card modal-md" role="dialog" aria-modal="true" aria-label="Simpan ke Daily Logs">
+      <div class="modal-head">
+        <div>
+          <span class="lime-pill">+15 XP · DAILY LOG</span>
+          <h3>Tinjau &amp; simpan Daily Log</h3>
+        </div>
+        <button class="icon-btn" onclick="closeModal('dailyLogModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <form id="dailyLogForm" onsubmit="submitSaveDailyLog(event)" class="modal-form">
+        <div class="field">
+          <label for="dlTitle">Judul Aktivitas</label>
+          <input id="dlTitle" type="text" required />
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="dlCategory">Kategori</label>
+            <select id="dlCategory" onchange="onDailyLogCategoryChange()"></select>
+          </div>
+          <div class="field">
+            <label for="dlSubCategory">Sub-Kategori <span class="label-hint">(bisa lebih dari 1)</span></label>
+            <select id="dlSubCategory" onchange="toggleDailyLogCustomSubInput()"></select>
+          </div>
+        </div>
+        <div class="field" id="dlCustomSubCatWrap" style="display:none;">
+          <label for="dlCustomSubCategory">Ketik Sub-Kategori Sendiri</label>
+          <input id="dlCustomSubCategory" type="text" maxlength="40" placeholder="Contoh: Micro-Interaction, 5K Run..." onkeydown="onSubCustomKeydown(event, 'dl')" />
+          <button type="button" class="btn-ghost subpick-add-btn" onclick="commitCustomSub('dl')">Tambah</button>
+        </div>
+        <div class="field">
+          <label for="dlSummary">Ringkasan Kegiatan</label>
+          <textarea id="dlSummary" rows="4" required></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" onclick="closeModal('dailyLogModal')">Nanti dulu</button>
+          <button type="submit" class="btn-lime">Simpan ke Daily Logs (+15 XP)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 8. Competition Detail Modal -->
+  <div class="modal-backdrop" id="competitionModal" onclick="backdropClose(event, 'competitionModal')">
+    <div class="modal-card modal-md" role="dialog" aria-modal="true" aria-label="Detail Tantangan">
+      <div class="modal-head">
+        <div>
+          <span class="mono-tag">TANTANGAN</span>
+          <h3 id="compModalTitle">Tantangan</h3>
+        </div>
+        <button class="icon-btn" onclick="closeModal('competitionModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="compModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 9. Report Content Modal -->
+  <div class="modal-backdrop" id="reportModal" onclick="backdropClose(event, 'reportModal')">
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-label="Laporkan Konten">
+      <div class="modal-head">
+        <div>
+          <h3>Laporkan Konten</h3>
+          <p class="muted-sub">Bantu jaga ruang credo* tetap aman dan suportif.</p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('reportModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="reportModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 9b. Delete Post Confirm Modal -->
+  <div class="modal-backdrop" id="deletePostModal" onclick="backdropClose(event, 'deletePostModal')">
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-label="Hapus Postingan">
+      <div class="modal-head">
+        <div>
+          <h3>Hapus postingan ini?</h3>
+          <p class="muted-sub">Postingan akan dihapus permanen dari Beranda &amp; Showcase kamu.</p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('deletePostModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="deletePostModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 10. Create Get Help Modal -->
+  <div class="modal-backdrop" id="helpCreateModal" onclick="backdropClose(event, 'helpCreateModal')">
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-label="Buat Misi Get Help">
+      <div class="modal-head">
+        <div>
+          <h3>Cari teman satu misi</h3>
+          <p class="muted-sub">Ceritakan bagian mana yang lagi butuh bantuan.</p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('helpCreateModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <form onsubmit="submitHelpRequest(event)" class="modal-form">
+        <div class="field">
+          <label for="hcTitle">Judul Proyek / Misi</label>
+          <input id="hcTitle" type="text" placeholder="Contoh: Dashboard kualitas udara" required />
+        </div>
+        <div class="field">
+          <label for="hcRole">Peran yang Dicari</label>
+          <input id="hcRole" type="text" placeholder="Contoh: UI/UX & Frontend" required />
+        </div>
+        <div class="field">
+          <label for="hcProblem">Konteks Singkat</label>
+          <textarea id="hcProblem" rows="3" placeholder="Jelaskan kendala atau target kolaborasinya..." required></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" onclick="closeModal('helpCreateModal')">Batal</button>
+          <button type="submit" class="btn-lime">Publikasikan Misi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 11. Upload Certificate Modal -->
+  <div class="modal-backdrop" id="certificateModal" onclick="backdropClose(event, 'certificateModal')">
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-label="Upload Sertifikat">
+      <div class="modal-head">
+        <div>
+          <h3>Upload Sertifikat</h3>
+          <p class="muted-sub">Simpan bukti pencapaian atau sertifikasimu ke Profil.</p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('certificateModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <form onsubmit="submitCertificate(event)" class="modal-form">
+        <div class="field">
+          <label for="certImgFile">Foto / Scan / PDF Sertifikat</label>
+          <input id="certCameraFile" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleCertImageSelect(event)" />
+          <input id="certImgFile" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,.pdf" style="display:none;" onchange="handleCertImageSelect(event)" />
+          <div class="media-icon-toolbar">
+            <button type="button" id="certPickMediaBtn" class="media-icon-btn" onclick="openImagePicker('certCameraFile', 'certImgFile', true)" aria-label="Kamera / Galeri / PDF" title="Kamera / Galeri / PDF">
+              <span class="icon-wrap" data-icon="camera"></span>
+            </button>
+          </div>
+          <div id="certImgPreview"></div>
+          <div id="certAiScanWrap"></div>
+        </div>
+        <div class="field">
+          <label for="certTitle">Judul Sertifikat</label>
+          <input id="certTitle" type="text" placeholder="Contoh: Juara 1 UI/UX Hackathon" required />
+        </div>
+        <div class="field">
+          <label for="certIssuer">Penerbit / Penyelenggara</label>
+          <input id="certIssuer" type="text" placeholder="Contoh: Kemendikbudristek / Dicoding" required />
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="certCategory">Kategori</label>
+            <select id="certCategory" onchange="onCertCategoryChange()"></select>
+          </div>
+          <div class="field" id="certSubCatField">
+            <label for="certSubCategory">Sub-Kategori <span class="label-hint">(bisa lebih dari 1)</span></label>
+            <select id="certSubCategory" onchange="toggleCertCustomSubCategoryInput()"></select>
+          </div>
+        </div>
+        <div class="field" id="certCustomCatWrap" style="display:none;">
+          <label for="certCustomCategory">Ketik Nama Kategori Sendiri</label>
+          <input id="certCustomCategory" type="text" maxlength="40" placeholder="Contoh: Robotika, Arsitektur..." />
+        </div>
+        <div class="field" id="certCustomSubCatWrap" style="display:none;">
+          <label for="certCustomSubCategory">Ketik Sub-Kategori Sendiri</label>
+          <input id="certCustomSubCategory" type="text" maxlength="40" placeholder="Contoh: Cloud Security, UI Systems..." onkeydown="onSubCustomKeydown(event, 'cert')" />
+          <button type="button" class="btn-ghost subpick-add-btn" onclick="commitCustomSub('cert')">Tambah</button>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="certDate">Bulan &amp; Tahun</label>
+            <input id="certDate" type="text" placeholder="Des 2026" />
+          </div>
+          <div class="field">
+            <label for="certCredId">ID Kredensial</label>
+            <input id="certCredId" type="text" placeholder="CERT-2026-01" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" onclick="closeModal('certificateModal')">Batal</button>
+          <button type="submit" class="btn-lime">Simpan Sertifikat</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 12. Title Detail & Missions Modal -->
+  <div class="modal-backdrop" id="titleDetailModal" onclick="backdropClose(event, 'titleDetailModal')">
+    <div class="modal-card modal-md" role="dialog" aria-modal="true" aria-label="Detail Misi Title">
+      <div class="modal-head">
+        <div>
+          <span class="mono-tag" id="tdMetaTag">DETAIL TITLE</span>
+          <h3 id="tdTitleName">Detail Title</h3>
+        </div>
+        <button class="icon-btn" onclick="closeModal('titleDetailModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="titleDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- 13. Notifications Center Modal -->
+  <div class="modal-backdrop" id="notificationsModal" onclick="backdropClose(event, 'notificationsModal')">
+    <div class="modal-card modal-md" role="dialog" aria-modal="true" aria-label="Notifikasi">
+      <div class="modal-head">
+        <div>
+          <h3>Notifikasi</h3>
+          <p class="muted-sub">Aktivitas sosial, kolaborasi, dan pencapaian Title kamu.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="btn-ghost" style="padding:6px 10px;font-size:12px;" onclick="markAllNotificationsRead()">Tandai dibaca</button>
+          <button class="icon-btn" onclick="closeModal('notificationsModal')" aria-label="Tutup">
+            <span class="icon-wrap" data-icon="x"></span>
+          </button>
+        </div>
+      </div>
+      <div id="notificationsModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 14. Export Profile Modal (Kartu Story 9:16 & PDF) -->
+  <div class="modal-backdrop" id="exportProfileModal" onclick="backdropClose(event, 'exportProfileModal')">
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-label="Ekspor Portofolio">
+      <div class="modal-head">
+        <div>
+          <h3>Ekspor &amp; Bagikan</h3>
+          <p class="muted-sub">Pilih format visual yang ingin kamu unduh atau cetak.</p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('exportProfileModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="exportProfileModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 15. Requirement Warning Modal (Syarat Buat Guild / Buat Lomba) -->
+  <div class="modal-backdrop" id="requirementWarnModal" onclick="backdropClose(event, 'requirementWarnModal')">
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-label="Syarat Belum Terpenuhi">
+      <div class="modal-head">
+        <div>
+          <span class="mono-tag" id="reqWarnTag">SYARAT FITUR</span>
+          <h3 id="reqWarnTitle">Syarat Belum Terpenuhi</h3>
+        </div>
+        <button class="icon-btn" onclick="closeModal('requirementWarnModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="reqWarnBody"></div>
+    </div>
+  </div>
+
+  <!-- 16. Create Guild Modal -->
+  <div class="modal-backdrop" id="createGuildModal" onclick="backdropClose(event, 'createGuildModal')">
+    <div class="modal-card modal-md" role="dialog" aria-modal="true" aria-label="Buat Guild Baru">
+      <div class="modal-head">
+        <div>
+          <h3>Buat Guild Baru</h3>
+          <p class="muted-sub">Bangun ruang komunitas untuk minat &amp; kolaborasi bidangmu.</p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('createGuildModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <form onsubmit="submitCreateGuild(event)" class="modal-form" autocomplete="off">
+        <div class="field">
+          <label for="cgName">Nama Guild</label>
+          <input id="cgName" type="text" maxlength="60" placeholder="Contoh: Frontend Builders Indonesia" required />
+        </div>
+        <div class="field">
+          <label for="cgCategory">Kategori Bidang</label>
+          <input id="cgCategory" type="text" maxlength="50" placeholder="Contoh: Pemrograman & Web" required />
+        </div>
+        <div class="field">
+          <label for="cgActivity">Aktivitas Rutin Guild</label>
+          <textarea id="cgActivity" rows="3" maxlength="200" placeholder="Contoh: Bedah kode & showcase mini tiap Sabtu malam" required></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" onclick="closeModal('createGuildModal')">Batal</button>
+          <button type="submit" class="btn-lime">Buat Guild</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 17. Create Competition / Lomba Modal -->
+  <div class="modal-backdrop" id="createCompModal" onclick="backdropClose(event, 'createCompModal')">
+    <div class="modal-card modal-md" role="dialog" aria-modal="true" aria-label="Buat Lomba Baru">
+      <div class="modal-head">
+        <div>
+          <h3>Buat Lomba / Tantangan</h3>
+          <p class="muted-sub">Ajak komunitas berkarya lewat tantangan berhadiah gelar &amp; XP.</p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('createCompModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <form onsubmit="submitCreateCompetition(event)" class="modal-form" autocomplete="off">
+        <div class="field">
+          <label for="ccTitle">Judul Lomba / Tantangan</label>
+          <input id="ccTitle" type="text" maxlength="80" placeholder="Contoh: Weekend UI Micro-Challenge" required />
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="ccOrganizer">Penyelenggara</label>
+            <input id="ccOrganizer" type="text" maxlength="60" placeholder="Komunitas / Organisasi" required />
+          </div>
+          <div class="field">
+            <label for="ccCountdown">Batas Waktu</label>
+            <input id="ccCountdown" type="text" maxlength="30" placeholder="Contoh: 10 hari lagi" value="14 hari lagi" required />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="ccRewardTitle">Nama Gelar Hadiah</label>
+            <input id="ccRewardTitle" type="text" maxlength="40" placeholder="Contoh: Sprint Champion" required />
+          </div>
+          <div class="field">
+            <label for="ccXpBonus">Bonus XP</label>
+            <input id="ccXpBonus" type="number" min="50" max="500" value="150" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="ccDesc">Deskripsi Tantangan</label>
+          <textarea id="ccDesc" rows="3" maxlength="320" placeholder="Jelaskan tantangan yang harus dibuat peserta..." required></textarea>
+        </div>
+        <div class="field">
+          <label for="ccCriteria">Syarat Penilaian (pisahkan dengan baris baru)</label>
+          <textarea id="ccCriteria" rows="2" placeholder="Minimal 1 karya baru di Showcase&#10;Ceritakan proses pengerjaan"></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" onclick="closeModal('createCompModal')">Batal</button>
+          <button type="submit" class="btn-lime">Publikasikan Lomba</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 18. Personal Analytics & Growth Visualization Modal (Private to Owner, Shareable as PNG) -->
+  <div class="modal-backdrop" id="personalStatsModal" onclick="backdropClose(event, 'personalStatsModal')">
+    <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-label="Statistik dan Perkembangan Akun">
+      <div class="modal-head">
+        <div>
+          <div class="privacy-badge" style="margin-bottom:6px;">
+            <span class="icon-wrap" data-icon="lock"></span>
+            <span>Hanya terlihat oleh kamu</span>
+          </div>
+          <h3>Statistik &amp; Perkembanganmu</h3>
+          <p class="muted-sub">Visualisasi aktivitas per kategori, tren pertumbuhan akun, dan progres Title.</p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('personalStatsModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="personalStatsBody"></div>
+    </div>
+  </div>
+
+  <!-- 17. Edit Showcase Modal (Atur Showcase) -->
+  <div class="modal-backdrop" id="editShowcaseModal" onclick="backdropClose(event, 'editShowcaseModal')">
+    <div class="modal-card modal-md" role="dialog" aria-modal="true" aria-label="Edit Karya Showcase">
+      <div class="modal-head">
+        <div>
+          <h3>Edit Karya Showcase</h3>
+          <p class="muted-sub">Perbarui judul, kategori, cerita, atau tautan karyamu.</p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('editShowcaseModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <form id="editShowcaseForm" onsubmit="submitEditShowcase(event)" class="modal-form" autocomplete="off">
+        <input id="esId" type="hidden" />
+        <div class="field">
+          <label for="esTitle">Judul Karya</label>
+          <input id="esTitle" type="text" required maxlength="100" />
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="esCategory">Kategori</label>
+            <select id="esCategory" onchange="onEditShowcaseCategoryChange()"></select>
+          </div>
+          <div class="field">
+            <label for="esSubCategory">Sub-Kategori <span class="label-hint">(bisa lebih dari 1)</span></label>
+            <select id="esSubCategory" onchange="toggleEditShowcaseCustomSubInput()"></select>
+          </div>
+        </div>
+        <div class="field" id="esCustomCatWrap" style="display:none;">
+          <label for="esCustomCategory">Ketik Nama Kategori Sendiri</label>
+          <input id="esCustomCategory" type="text" maxlength="40" />
+        </div>
+        <div class="field" id="esCustomSubCatWrap" style="display:none;">
+          <label for="esCustomSubCategory">Ketik Sub-Kategori Sendiri</label>
+          <input id="esCustomSubCategory" type="text" maxlength="40" onkeydown="onSubCustomKeydown(event, 'es')" />
+          <button type="button" class="btn-ghost subpick-add-btn" onclick="commitCustomSub('es')">Tambah</button>
+        </div>
+        <div class="field">
+          <label for="esStory">Cerita &amp; Proses Karya</label>
+          <textarea id="esStory" rows="4" required></textarea>
+        </div>
+        <div class="field">
+          <label for="esProjectUrl">Link Proyek / Repo / Demo</label>
+          <input id="esProjectUrl" type="text" placeholder="https://github.com/username/proyek" />
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="esBentoSize">Ukuran Kartu Bento</label>
+            <select id="esBentoSize">
+              <option value="auto">Otomatis</option>
+              <option value="1x1">Kecil (1×1)</option>
+              <option value="2x1">Lebar (2×1)</option>
+              <option value="1x2">Tinggi (1×2)</option>
+              <option value="2x2">Besar (2×2)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label id="esCoverLabel">Cover Kartu</label>
+            <input id="esCameraCover" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleEditShowcaseCoverSelect(event)" />
+            <input id="esCoverFile" type="file" accept="image/png,image/jpeg,image/webp" style="display:none;" onchange="handleEditShowcaseCoverSelect(event)" />
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button type="button" id="esCoverPickBtn" class="media-icon-btn" onclick="openImagePicker('esCameraCover', 'esCoverFile')" aria-label="Ganti Cover (Kamera / Galeri)" title="Ganti Cover (Kamera / Galeri)">
+                <span class="icon-wrap" data-icon="camera"></span>
+              </button>
+              <button type="button" class="btn-ghost" style="padding:8px 10px;font-size:12.5px;" onclick="clearEditShowcaseCover()">Reset</button>
+            </div>
+          </div>
+        </div>
+        <div id="esCoverPreview"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" onclick="closeModal('editShowcaseModal')">Batal</button>
+          <button type="submit" id="esSubmitBtn" class="btn-lime">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 17. Level Up Celebration Modal -->
+  <div class="modal-backdrop" id="levelUpModal" onclick="backdropClose(event, 'levelUpModal')">
+    <div class="modal-card modal-sm levelup-modal-card" role="dialog" aria-modal="true" aria-label="Naik Level">
+      <div id="levelUpModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 18. Settings Modal (Language & Appearance) -->
+  <div class="modal-backdrop" id="settingsModal" onclick="backdropClose(event, 'settingsModal')">
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-label="Pengaturan">
+      <div class="modal-head">
+        <div>
+          <h3 id="settingsModalTitle">Pengaturan</h3>
+          <p class="muted-sub" id="settingsModalSub">Atur bahasa dan preferensi tampilan credo*.</p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('settingsModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="settingsModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 19. Media Source Picker Modal (Camera / Gallery) -->
+  <div class="modal-backdrop modal-topmost" id="mediaPickerModal" onclick="backdropClose(event, 'mediaPickerModal')">
+    <div class="modal-card modal-sm media-picker-card" role="dialog" aria-modal="true" aria-label="Pilih Sumber Media">
+      <div class="modal-head">
+        <div>
+          <h3 id="mediaPickerTitle">Pilih Sumber Foto</h3>
+        </div>
+        <button class="icon-btn" onclick="closeModal('mediaPickerModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="mediaPickerBody"></div>
+    </div>
+  </div>
+
+  <!-- 20. Profile Photo Lightbox Modal -->
+  <div class="modal-backdrop modal-topmost" id="avatarLightboxModal" onclick="backdropClose(event, 'avatarLightboxModal')">
+    <div class="modal-card modal-sm avatar-lightbox-card" role="dialog" aria-modal="true" aria-label="Foto Profil">
+      <div class="modal-head">
+        <div>
+          <h3 id="avatarLightboxName">Foto Profil</h3>
+          <p class="muted-sub" id="avatarLightboxHandle"></p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('avatarLightboxModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="avatarLightboxBody"></div>
+    </div>
+  </div>
+
+  <!-- 21. CV Import & AI Scan Modal -->
+  <div class="modal-backdrop" id="cvImportModal" onclick="backdropClose(event, 'cvImportModal')">
+    <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-label="Impor CV ke Showcase">
+      <div class="modal-head">
+        <div>
+          <h3 id="cvImportModalTitle">Impor CV ke Showcase</h3>
+          <p class="muted-sub" id="cvImportModalSub">Unggah CV (PDF/gambar), AI akan memindai riwayat kerjamu menjadi kartu Experience di Showcase Profesional.</p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('cvImportModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="cvImportModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 22. Pre-Export CV Review & AI Polish Modal -->
+  <div class="modal-backdrop" id="cvReviewModal" onclick="backdropClose(event, 'cvReviewModal')">
+    <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-label="Periksa &amp; Poles CV Profesional">
+      <div class="modal-head">
+        <div>
+          <h3 id="cvReviewModalTitle">Periksa &amp; Poles CV Profesional</h3>
+          <p class="muted-sub" id="cvReviewModalSub">Cek isi CV ATS-mu, gunakan nama asli privat, atau poles kalimat pengalaman dengan AI sebelum unduh PDF.</p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('cvReviewModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="cvReviewModalBody"></div>
+    </div>
+  </div>
+
+  <script id="credo-env" type="application/json">{{ supabase_config | tojson }}</script>
+  <script src="/static/vendor/supabase.min.js?v=20261219a"></script>
+  <script src="/static/vendor/driver.min.js?v=20261219a"></script>
+  <script src="/static/js/titles-catalog.js?v=20261219a"></script>
+  <script src="/static/js/app.js?v=20261219a"></script>
+</body>
+</html>

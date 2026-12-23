@@ -1,0 +1,21 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 560'>
+  <defs><linearGradient id='g1' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#151519'/><stop offset='100%' stop-color='#232329'/></linearGradient></defs>
+  <rect width='800' height='560' fill='url(#g1)'/>
+  <circle cx='620' cy='120' r='170' fill='#D4FF33' fill-opacity='0.10'/>
+  <rect x='170' y='74' width='255' height='365' rx='28' fill='#101012' stroke='#34343D' stroke-width='3'/>
+  <rect x='192' y='108' width='211' height='84' rx='16' fill='#1D1D22'/>
+  <text x='210' y='138' fill='#A1A1AA' font-family='sans-serif' font-size='13' font-weight='600'>Saldo Tenang</text>
+  <text x='210' y='172' fill='#D4FF33' font-family='sans-serif' font-size='24' font-weight='800'>Rp 1,85 jt</text>
+  <rect x='192' y='208' width='98' height='86' rx='14' fill='#1D1D22' stroke='#2E2E36'/>
+  <rect x='305' y='208' width='98' height='86' rx='14' fill='#1D1D22' stroke='#2E2E36'/>
+  <text x='206' y='240' fill='#F4F4F6' font-family='sans-serif' font-size='12' font-weight='700'>Kebutuhan</text>
+  <text x='206' y='272' fill='#D4FF33' font-family='sans-serif' font-size='18' font-weight='800'>62%</text>
+  <text x='319' y='240' fill='#F4F4F6' font-family='sans-serif' font-size='12' font-weight='700'>Tabungan</text>
+  <text x='319' y='272' fill='#F4F4F6' font-family='sans-serif' font-size='18' font-weight='800'>38%</text>
+  <rect x='192' y='312' width='211' height='48' rx='14' fill='#D4FF33'/>
+  <text x='297' y='341' text-anchor='middle' fill='#101012' font-family='sans-serif' font-size='14' font-weight='800'>Catat Pengeluaran</text>
+  <text x='462' y='210' fill='#F4F4F6' font-family='sans-serif' font-size='52' font-weight='800'>sela<tspan fill='#D4FF33'>.</tspan></text>
+  <text x='462' y='252' fill='#A1A1AA' font-family='sans-serif' font-size='19' font-weight='500'>Mindful Money UI/UX</text>
+  <rect x='462' y='282' width='168' height='32' rx='16' fill='#27272E' stroke='#3F3F48'/>
+  <text x='546' y='303' text-anchor='middle' fill='#D4FF33' font-family='monospace' font-size='12' font-weight='700'>FIGMA · SYSTEM</text>
+</svg>

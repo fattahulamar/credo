@@ -1,0 +1,71 @@
+{
+  "slug": "ep03_impor_cv_30_detik",
+  "episode_code": "EP 03",
+  "pill_label": "CREDO.WEB.ID",
+  "title": "Malas Bikin Portofolio dari Nol? Impor CV PDF-mu dalam 30 Detik",
+  "voice": "Charon",
+  "vo_speed": 1.18,
+  "voice_style": "warm, clear, brisk and engaging young Indonesian male founder storytelling for Instagram Reels, natural conversational flow with steady lively pace and no long pauses, clean studio podcast mic tone",
+  "beats": [
+    {
+      "eyebrow": "ALASAN PALING KLASIK",
+      "headline_line1": "Pengen bikin portofolio,",
+      "headline_line2": "tapi mager mulai dari nol?",
+      "body_line1": "Apalagi kalau pengalaman kerjamu dulu",
+      "body_line2": "gak ada foto dokumentasinya sama sekali.",
+      "visual": "illustration",
+      "image_prompt": "The young Indonesian man sitting at a minimalist wooden desk leaning back with a slight sigh, staring at a blank open laptop screen next to a small coffee mug and a neat stack of old paper resume sheets.",
+      "vo_text": "Pengen punya portofolio rapi, tapi keburu mager karena harus isi dari nol? Apalagi kalau pengalaman kerja dulu gak ada foto dokumentasinya sama sekali."
+    },
+    {
+      "eyebrow": "FITUR BARU CREDO*",
+      "headline_line1": "Cukup unggah CV PDF",
+      "headline_line2": "lamamu ke credo*.",
+      "body_line1": "AI langsung memindai seluruh riwayat kerja",
+      "body_line2": "dan sertifikasimu dalam hitungan detik.",
+      "visual": "screenshot",
+      "screenshot": "assets/screens/screen_desktop_profile.png",
+      "screenshot_url_label": "credo.web.id  ·  Impor CV PDF",
+      "screenshot_caption": "IMPOR CV PDF OTOMATIS  ·  CREDO.WEB.ID",
+      "vo_text": "Sekarang kamu cukup unggah file CV PDF lamamu ke Kredo. AI langsung memindai seluruh riwayat kerja dan sertifikasimu dalam hitungan detik."
+    },
+    {
+      "eyebrow": "EDITORIAL EXPERIENCE CARD",
+      "headline_line1": "Gak punya foto?",
+      "headline_line2": "Tetap tampil rapi.",
+      "body_line1": "Riwayat kerjamu otomatis jadi kartu editorial",
+      "body_line2": "lengkap dengan periode, role, & nama perusahaan.",
+      "visual": "screenshot",
+      "screenshot": "assets/screens/screen_showcase_bento.png",
+      "screenshot_url_label": "credo.web.id  ·  Editorial Experience Cards",
+      "screenshot_caption": "COVER EDITORIAL OTOMATIS TANPA PERLU FOTO",
+      "vo_text": "Gak punya foto juga gak masalah. Riwayat kerjamu otomatis tampil jadi kartu editorial bersih lengkap dengan periode, jabatan, dan nama perusahaan."
+    },
+    {
+      "eyebrow": "PRIVAT & SIAP LAMAR KERJA",
+      "headline_line1": "Poles bahasa CV pakai AI",
+      "headline_line2": "sebelum unduh PDF ATS.",
+      "body_line1": "Bisa pakai Nama Lengkap Asli (privat) khusus CV,",
+      "body_line2": "lalu rapikan kalimat pengalaman tanpa mengarang fakta.",
+      "visual": "screenshot",
+      "screenshot": "assets/screens/screen_cv_polish.png",
+      "screenshot_url_label": "credo.web.id  ·  Periksa & Poles CV AI",
+      "screenshot_caption": "NAMA ASLI PRIVAT + POLES BAHASA CV PAKAI AI",
+      "vo_text": "Pas mau export CV A-T-S, kamu bisa pakai nama lengkap asli yang tetap privat, lalu poles kalimat pengalamanmu pakai AI supaya makin tajam tanpa mengarang fakta."
+    },
+    {
+      "eyebrow": "MULAI DALAM 30 DETIK",
+      "headline_line1": "Coba unggah CV lamamu",
+      "headline_line2": "sekarang, gratis.",
+      "cta": "Impor CV di credo.web.id",
+      "visual": "screenshot",
+      "screenshot": "assets/screens/screen_showcase_bento.png",
+      "secondary_screenshot": "assets/screens/screen_mobile_profile.png",
+      "screenshot_url_label": "credo.web.id",
+      "screenshot_caption": "MULAI GRATIS DI CREDO.WEB.ID",
+      "vo_text": "Coba unggah CV lamamu sekarang secara gratis di kredo dot web dot id."
+    }
+  ],
+  "caption_ig": "Salah satu alasan terbesar kita nunda bikin portofolio: malas mulai dari halaman kosong, plus banyak pengalaman kerja yang memang gak punya foto.\n\nDi update terbaru credo*, kamu bisa langsung klik Impor CV (PDF):\n1. AI pindai pengalaman kerja & sertifikatmu\n2. Otomatis tampil sebagai kartu editorial rapi di Showcase Profesional\n3. Nama Lengkap Asli bisa disimpan privat khusus export CV\n4. Sebelum unduh PDF ATS, kalimat pengalamanmu bisa diperiksa & dipoles AI dulu\n\nGratis di credo.web.id (link di bio). Cobain pakai CV lamamu dan kasih tahu hasilnya!\n\n#cvats #portofolio #tipsmelamarkerja #freshgraduate #earlycareer #credo",
+  "caption_tiktok": "Malas bikin portofolio dari nol? Upload aja CV PDF lamamu ke credo*.\n\nOtomatis jadi kartu pengalaman editorial di Showcase, bisa dipoles AI dulu sebelum export CV ATS, dan nama aslimu tetap privat. Gratis di credo.web.id.\n\n#cvats #portofolio #freshgraduate #karir #credo"
+}

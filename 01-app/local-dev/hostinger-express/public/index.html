@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>credo* — Progres kecil, cerita besar.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./static/css/app.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Global Header -->
+    <header class="global-header">
+      <div class="header-inner">
+        <button class="brand-btn" onclick="switchTab('home')" aria-label="credo* Beranda">
+          <span class="wordmark">credo<span class="wordmark-star">*</span></span>
+          <span class="brand-tag hide-xs">beta mahasiswa</span>
+        </button>
+
+        <div class="header-actions">
+          <button class="search-trigger" onclick="openModal('searchModal')" aria-label="Pencarian Global">
+            <span class="icon-wrap" data-icon="search"></span>
+            <span class="search-trigger-text">Cari pengguna, lomba, guild...</span>
+            <kbd class="search-kbd hide-sm">/</kbd>
+          </button>
+
+          <button class="streak-pill" id="headerStreakPill" onclick="openModal('streakModal')" title="Lihat rincian Streak & Level">
+            <span class="streak-fire" id="headerStreakText">🔥 14 · Lv 12</span>
+          </button>
+
+          <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Ubah Mode Gelap/Terang" title="Mode Gelap / Terang">
+            <span class="icon-wrap" id="themeIconWrap"></span>
+          </button>
+
+          <button class="auth-pill" id="headerAuthBtn" onclick="openAuthModal()">
+            <span class="icon-wrap" data-icon="user"></span>
+            <span id="headerAuthLabel">Akun</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Layout (Desktop Sidebar + Content + Optional Rail) -->
+    <div class="layout-grid">
+      <!-- Desktop/Tablet Sidebar Navigation -->
+      <aside class="desktop-sidebar" aria-label="Navigasi Utama">
+        <nav class="sidebar-nav">
+          <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+            <span class="icon-wrap" data-icon="home"></span>
+            <span>Home</span>
+          </button>
+          <button class="nav-item" data-tab="diary" onclick="switchTab('diary')">
+            <span class="icon-wrap" data-icon="sparkles"></span>
+            <span>Diary</span>
+          </button>
+          <button class="nav-item" data-tab="community" onclick="switchTab('community')">
+            <span class="icon-wrap" data-icon="compass"></span>
+            <span>Komunitas</span>
+          </button>
+          <button class="nav-item" data-tab="profile" onclick="switchTab('profile')">
+            <span class="icon-wrap" data-icon="user"></span>
+            <span>Profil</span>
+          </button>
+        </nav>
+
+        <button class="sidebar-create-btn" onclick="openCreateModal()">
+          <span class="icon-wrap" data-icon="plus"></span>
+          <span>Buat sesuatu</span>
+        </button>
+
+        <div class="sidebar-mini-card" id="sidebarMiniCard"></div>
+      </aside>
+
+      <!-- Active View Container -->
+      <main class="main-content" id="mainContent">
+        <div class="loading-state">Memuat credo*...</div>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="mobile-bottom-nav" aria-label="Navigasi Mobile">
+      <button class="mobile-nav-btn active" data-tab="home" onclick="switchTab('home')">
+        <span class="icon-wrap" data-icon="home"></span>
+        <span>Home</span>
+      </button>
+      <button class="mobile-nav-btn" data-tab="diary" onclick="switchTab('diary')">
+        <span class="icon-wrap" data-icon="sparkles"></span>
+        <span>Diary</span>
+      </button>
+      <button class="mobile-fab" onclick="openCreateModal()" aria-label="Buat sesuatu">
+        <span class="icon-wrap" data-icon="plus"></span>
+      </button>
+      <button class="mobile-nav-btn" data-tab="community" onclick="switchTab('community')">
+        <span class="icon-wrap" data-icon="compass"></span>
+        <span>Komunitas</span>
+      </button>
+      <button class="mobile-nav-btn" data-tab="profile" onclick="switchTab('profile')">
+        <span class="icon-wrap" data-icon="user"></span>
+        <span>Profil</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- 1. Global Search Modal -->
+  <div class="modal-backdrop" id="searchModal" onclick="backdropClose(event, 'searchModal')">
+    <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-label="Pencarian Global">
+      <div class="modal-head">
+        <h3>Cari di credo<span class="lime">*</span></h3>
+        <button class="icon-btn" onclick="closeModal('searchModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div class="search-modal-input-wrap">
+        <span class="icon-wrap" data-icon="search"></span>
+        <input type="text" id="globalSearchInput" placeholder="Ketik nama pengguna, judul lomba, atau guild..." oninput="renderSearchResults()" />
+      </div>
+      <div class="filter-row" id="searchFilterRow">
+        <button class="filter-pill active" onclick="setSearchFilter('all', this)">Semua</button>
+        <button class="filter-pill" onclick="setSearchFilter('users', this)">Pengguna</button>
+        <button class="filter-pill" onclick="setSearchFilter('competitions', this)">Lomba</button>
+        <button class="filter-pill" onclick="setSearchFilter('guilds', this)">Guild</button>
+      </div>
+      <div class="search-results" id="searchResultsBody"></div>
+    </div>
+  </div>
+
+  <!-- 2. Login / Sign Up Modal -->
+  <div class="modal-backdrop" id="authModal" onclick="backdropClose(event, 'authModal')">
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-label="Masuk atau Daftar">
+      <div class="modal-head">
+        <div>
+          <div class="wordmark wordmark-sm">credo<span class="wordmark-star">*</span></div>
+          <p class="muted-sub">Mulai dari progres kecilmu hari ini.</p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('authModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="authModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 3. Streak & Level Modal -->
+  <div class="modal-backdrop" id="streakModal" onclick="backdropClose(event, 'streakModal')">
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-label="Streak dan Level">
+      <div class="modal-head">
+        <h3>Streak Ring &amp; Level</h3>
+        <button class="icon-btn" onclick="closeModal('streakModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="streakModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 4. Unified Edit Profile Modal -->
+  <div class="modal-backdrop" id="editProfileModal" onclick="backdropClose(event, 'editProfileModal')">
+    <div class="modal-card modal-md" role="dialog" aria-modal="true" aria-label="Edit Profil">
+      <div class="modal-head">
+        <div>
+          <h3>Jadi dirimu sendiri.</h3>
+          <p class="muted-sub">Perbarui identitas, kontak, dan gelar pilihanmu.</p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('editProfileModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <form id="editProfileForm" onsubmit="submitEditProfile(event)" class="modal-form">
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="epName">Nama Tampilan</label>
+            <input id="epName" type="text" required maxlength="40" />
+          </div>
+          <div class="field">
+            <label for="epHandle">Username</label>
+            <input id="epHandle" type="text" required maxlength="30" />
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="epCity">Kota</label>
+            <input id="epCity" type="text" maxlength="45" />
+          </div>
+          <div class="field">
+            <label for="epWebsite">Website / Link</label>
+            <input id="epWebsite" type="text" maxlength="80" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="epEmail">Email</label>
+          <input id="epEmail" type="email" maxlength="80" />
+        </div>
+        <div class="field">
+          <div class="label-row">
+            <label for="epBio">Bio Singkat</label>
+            <span class="char-counter" id="epBioCounter">0/120</span>
+          </div>
+          <textarea id="epBio" rows="3" maxlength="120" oninput="updateBioCounter()"></textarea>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="epProTitle">Gelar Profesional</label>
+            <select id="epProTitle"></select>
+          </div>
+          <div class="field">
+            <label for="epLifeTitle">Gelar Life / Hobi</label>
+            <select id="epLifeTitle"></select>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" onclick="closeModal('editProfileModal')">Batal</button>
+          <button type="submit" class="btn-lime">Simpan Profil</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Center "+" Action Modal ("Buat sesuatu") -->
+  <div class="modal-backdrop" id="createModal" onclick="backdropClose(event, 'createModal')">
+    <div class="modal-card modal-md" role="dialog" aria-modal="true" aria-label="Buat sesuatu">
+      <div class="modal-head">
+        <div>
+          <h3>Buat sesuatu</h3>
+          <p class="muted-sub">Gak harus sempurna, mulai dari langkah kecil.</p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('createModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="createModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 6. Portfolio Detail Modal (Showcase Step 3) -->
+  <div class="modal-backdrop" id="portfolioModal" onclick="backdropClose(event, 'portfolioModal')">
+    <div class="modal-card modal-lg" role="dialog" aria-modal="true" aria-label="Detail Karya">
+      <div class="modal-head">
+        <div>
+          <span class="mono-tag" id="pmCategoryTag">SHOWCASE</span>
+          <h3 id="pmTitle">Detail Karya</h3>
+        </div>
+        <button class="icon-btn" onclick="closeModal('portfolioModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="portfolioModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 7. AI Draft Review Modal -->
+  <div class="modal-backdrop" id="draftModal" onclick="backdropClose(event, 'draftModal')">
+    <div class="modal-card modal-md" role="dialog" aria-modal="true" aria-label="Tinjau Draf Portofolio">
+      <div class="modal-head">
+        <div>
+          <span class="lime-pill">+40 XP</span>
+          <h3>Tinjau &amp; simpan draf</h3>
+        </div>
+        <button class="icon-btn" onclick="closeModal('draftModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <form id="draftForm" onsubmit="submitSaveDraft(event)" class="modal-form">
+        <div class="field">
+          <label for="dfTitle">Judul Karya</label>
+          <input id="dfTitle" type="text" required />
+        </div>
+        <div class="field">
+          <label for="dfShowcase">Kategori Showcase</label>
+          <select id="dfShowcase"></select>
+        </div>
+        <div class="field">
+          <label for="dfCaption">Ringkasan Cerita / Proses</label>
+          <textarea id="dfCaption" rows="4" required></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" onclick="closeModal('draftModal')">Nanti dulu</button>
+          <button type="submit" class="btn-lime">Simpan ke Showcase (+40 XP)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 8. Competition Detail Modal -->
+  <div class="modal-backdrop" id="competitionModal" onclick="backdropClose(event, 'competitionModal')">
+    <div class="modal-card modal-md" role="dialog" aria-modal="true" aria-label="Detail Tantangan">
+      <div class="modal-head">
+        <div>
+          <span class="mono-tag">TANTANGAN</span>
+          <h3 id="compModalTitle">Tantangan</h3>
+        </div>
+        <button class="icon-btn" onclick="closeModal('competitionModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="compModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 9. Anonymous Community Validation / Flag Modal -->
+  <div class="modal-backdrop" id="flagModal" onclick="backdropClose(event, 'flagModal')">
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-label="Validasi Anonim">
+      <div class="modal-head">
+        <div>
+          <h3>Validasi Komunitas Anonim</h3>
+          <p class="muted-sub">Bantu jaga keaslian karya tanpa drama.</p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('flagModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <div id="flagModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 10. Create Get Help Modal -->
+  <div class="modal-backdrop" id="helpCreateModal" onclick="backdropClose(event, 'helpCreateModal')">
+    <div class="modal-card modal-sm" role="dialog" aria-modal="true" aria-label="Buat Misi Get Help">
+      <div class="modal-head">
+        <div>
+          <h3>Cari teman satu misi</h3>
+          <p class="muted-sub">Ceritakan bagian mana yang lagi butuh bantuan.</p>
+        </div>
+        <button class="icon-btn" onclick="closeModal('helpCreateModal')" aria-label="Tutup">
+          <span class="icon-wrap" data-icon="x"></span>
+        </button>
+      </div>
+      <form onsubmit="submitHelpRequest(event)" class="modal-form">
+        <div class="field">
+          <label for="hcTitle">Judul Proyek / Misi</label>
+          <input id="hcTitle" type="text" placeholder="Contoh: Dashboard kualitas udara" required />
+        </div>
+        <div class="field">
+          <label for="hcRole">Peran yang Dicari</label>
+          <input id="hcRole" type="text" placeholder="Contoh: UI/UX & Frontend" required />
+        </div>
+        <div class="field">
+          <label for="hcProblem">Konteks Singkat</label>
+          <textarea id="hcProblem" rows="3" placeholder="Jelaskan kendala atau target kolaborasinya..." required></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" onclick="closeModal('helpCreateModal')">Batal</button>
+          <button type="submit" class="btn-lime">Publikasikan Misi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./static/js/local-backend.js"></script>
+  <script src="./static/js/app.js"></script>
+</body>
+</html>

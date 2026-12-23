@@ -1,0 +1,15 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 560'>
+  <rect width='800' height='560' fill='#101012'/>
+  <rect x='64' y='64' width='672' height='432' rx='24' fill='#18181C' stroke='#2C2C34' stroke-width='2'/>
+  <text x='104' y='124' fill='#F4F4F6' font-family='sans-serif' font-size='28' font-weight='800'>sela. Design System Tokens</text>
+  <text x='104' y='156' fill='#A1A1AA' font-family='monospace' font-size='15'>WCAG AA · Carbon &amp; Chalk Adaptive Palette</text>
+  <rect x='104' y='196' width='180' height='110' rx='16' fill='#A74B31'/>
+  <text x='124' y='282' fill='#101012' font-family='monospace' font-size='15' font-weight='800'>#A74B31 LIME</text>
+  <rect x='310' y='196' width='180' height='110' rx='16' fill='#101012' stroke='#3F3F46' stroke-width='2'/>
+  <text x='330' y='282' fill='#F4F4F6' font-family='monospace' font-size='15' font-weight='800'>#101012 CARBON</text>
+  <rect x='516' y='196' width='180' height='110' rx='16' fill='#F4F4F6'/>
+  <text x='536' y='282' fill='#101012' font-family='monospace' font-size='15' font-weight='800'>#F4F4F6 CHALK</text>
+  <rect x='104' y='336' width='592' height='110' rx='16' fill='#202026' stroke='#32323B'/>
+  <text x='130' y='382' fill='#A74B31' font-family='monospace' font-size='16'>--radius-card: 20px;  --space-grid: 16px;</text>
+  <text x='130' y='414' fill='#A1A1AA' font-family='monospace' font-size='15'>48 Components · 12 Interactive States · Dark/Light Ready</text>
+</svg>

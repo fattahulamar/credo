@@ -1,0 +1,54 @@
+{
+  "slug": "ep04_proyek_iseng_linux",
+  "episode_code": "EP 04",
+  "pill_label": "TRUE STORY",
+  "theme": "light",
+  "title": "Proyek 'Iseng' Mahasiswa Umur 21 yang Mengubah Dunia",
+  "voice": "Charon",
+  "vo_speed": 1.18,
+  "voice_style": "warm, reflective, inspiring young Indonesian male storytelling for Instagram Reels, natural conversational flow with steady lively pace and no long pauses, clean studio podcast mic tone",
+  "beats": [
+    {
+      "eyebrow": "KISAH NYATA · 1991",
+      "headline_line1": "Mahasiswa umur 21 bilang:",
+      "headline_line2": "\"cuma proyek hobi, gak bakal besar.\"",
+      "body_line1": "Tahun 1991, Linus Torvalds posting di forum internet",
+      "body_line2": "tentang sistem operasi kecil yang ia buat di kamar.",
+      "visual": "illustration",
+      "illustration": "assets/scenes/ep04_b1_1991_dorm.jpg",
+      "vo_text": "Tahun seribu sembilan ratus sembilan puluh satu, seorang mahasiswa umur dua puluh satu tahun posting di forum internet. Ia bilang: ini cuma proyek hobi, gak bakal jadi besar dan profesional."
+    },
+    {
+      "eyebrow": "30 TAHUN KEMUDIAN",
+      "headline_line1": "Proyek \"iseng\" itu hari ini",
+      "headline_line2": "menjalankan hampir seluruh dunia.",
+      "body_line1": "Dari mayoritas server internet sampai HP Android,",
+      "body_line2": "semuanya lahir dari proses kecil yang didokumentasikan.",
+      "visual": "illustration",
+      "illustration": "assets/scenes/ep04_b2_world_impact.jpg",
+      "vo_text": "Tiga puluh tahun kemudian, proyek iseng itu namanya Linux. Hari ini ia menjalankan mayoritas server internet dunia sampai HP Android di genggaman kita."
+    },
+    {
+      "eyebrow": "PENYAKIT UMUR 20-AN",
+      "headline_line1": "Seringnya kita batal share",
+      "headline_line2": "karena merasa belum \"wah\".",
+      "body_line1": "Padahal di dunia nyata, catatan proses kecil",
+      "body_line2": "jauh lebih dipercaya daripada klaim besar tanpa bukti.",
+      "visual": "illustration",
+      "illustration": "assets/scenes/ep04_b3_hesitation.jpg",
+      "vo_text": "Lucunya, banyak dari kita di umur dua puluhan batal mendokumentasikan karya karena merasa ah, ini masih kecil, belum keren. Padahal di dunia nyata, rekam jejak proses jauh lebih dipercaya daripada klaim besar tanpa bukti."
+    },
+    {
+      "eyebrow": "SHOW YOUR WORK",
+      "headline_line1": "Karya kecilmu hari ini bisa",
+      "headline_line2": "jadi awal cerita besarmu.",
+      "body_line1": "Gak perlu nunggu sempurna. Simpan aja dulu jejaknya.",
+      "body_line2": "Progres kecil, cerita besar · credo.web.id",
+      "visual": "illustration",
+      "illustration": "assets/scenes/ep04_b4_stepping_stones.jpg",
+      "vo_text": "Gak perlu nunggu sempurna buat mulai menyimpan karyamu. Karena karya kecil hari ini, bisa jadi awal cerita besarmu beberapa tahun lagi."
+    }
+  ],
+  "caption_ig": "Tahun 1991, seorang mahasiswa umur 21 tahun di Helsinki menulis pesan singkat di forum internet:\n\n\"I'm doing a (free) operating system — just a hobby, won't be big and professional...\"\n\nNamanya Linus Torvalds. Proyek \"hobi\" itu hari ini adalah Linux — fondasi mayoritas server internet dunia dan Android.\n\nPelajaran paling penting buat kita yang lagi di umur 20-an: sering kali kita gak pernah menyimpan atau membagikan karya karena merasa \"ah, ini masih kecil, belum sekeren orang lain.\"\n\nPadahal gak ada satu pun portofolio besar yang lahir langsung sempurna. Semuanya dimulai dari satu proyek kecil yang berani dicatat dan disimpan jejaknya.\n\nProyek kecil apa yang sedang kamu kerjakan minggu ini?\n\n#showyourwork #ceritainspiratif #earlycareer #portofolio #progreskecil #credo",
+  "caption_tiktok": "Mahasiswa umur 21 tahun bilang proyeknya \"cuma hobi, gak bakal jadi besar\". Hari ini proyek itu jadi Linux.\n\nBanyak dari kita batal nyimpen karya karena ngerasa belum keren. Padahal rekam jejak proses kecil jauh lebih kuat daripada nunggu sempurna.\n\nSimpan dulu jejak karyamu hari ini.\n\n#showyourwork #kisahnyata #karir #portofolio #credo"
+}

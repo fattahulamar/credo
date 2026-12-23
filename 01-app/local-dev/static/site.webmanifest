@@ -1,0 +1,48 @@
+{
+  "name": "credo* — Progres kecil, cerita besar.",
+  "short_name": "credo*",
+  "description": "Platform sosial portofolio visual, AI Diary, dan komunitas kolaborasi mahasiswa Indonesia.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./media/icon-192.png?v=20261219a",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./media/icon-192.png?v=20261219a",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./media/icon-512.png?v=20261219a",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./media/icon-512.png?v=20261219a",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./media/icon-1024.png?v=20261219a",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./media/favicon.svg?v=20261219a",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
