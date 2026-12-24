@@ -1,0 +1,53 @@
+{
+  "slug": "ep22_cv_pdf_ke_web_30detik",
+  "episode_code": "EP 22",
+  "pill_label": "CREDO.WEB.ID",
+  "theme": "light",
+  "category_pillar": "hardselling",
+  "title": "Masih Kirim Portofolio PDF? Sulap CV Jadi Web + Skor ATS Gratis",
+  "voice": "Charon",
+  "vo_speed": 1.18,
+  "voice_style": "warm, clear, energetic young Indonesian male founder demo storytelling for Instagram Reels and TikTok, natural conversational flow with steady lively pace and no long pauses, clean studio podcast mic tone",
+  "beats": [
+    {
+      "eyebrow": "MASALAH PORTO PDF",
+      "headline_line1": "Portofolio PDF berat di HP,",
+      "headline_line2": "sering batal dibuka rekruter.",
+      "visual": "illustration",
+      "illustration": "assets/scenes/ep01_b2_scattered.jpg",
+      "vo_text": "Jujur deh, sekarang banyak HRD dan klien buka portofolio langsung dari layar HP. Kalau kamu masih kirim file PDF berat atau link folder Drive berantakan, seringnya malah di-skip."
+    },
+    {
+      "eyebrow": "SATU LINK RAPI",
+      "headline_line1": "Upload CV PDF lamamu,",
+      "headline_line2": "langsung jadi web portofolio.",
+      "visual": "illustration",
+      "illustration": "assets/scenes/ep02_b2_connect_dots.jpg",
+      "vo_text": "Di Kredo, kamu gak perlu input dari nol. Cukup upload CV PDF lamamu, sistem langsung merapikan riwayat kerjamu jadi halaman web portofolio yang nyaman dibuka di HP maupun laptop."
+    },
+    {
+      "eyebrow": "MODE REKRUTER",
+      "headline_line1": "Satu link bersih khusus HRD,",
+      "headline_line2": "tanpa gangguan hobi pribadi.",
+      "visual": "screenshot",
+      "screenshot": "assets/screens/screen_showcase_bento.png",
+      "secondary_screenshot": "assets/screens/screen_mobile_profile.png",
+      "screenshot_url_label": "credo.web.id/?u=kamu&view=pro",
+      "screenshot_caption": "TAMPILAN ASLI  ·  WEB & MOBILE RAPI UNTUK REKRUTER",
+      "vo_text": "Ada juga Mode Rekruter yang langsung membuka tab Profesional saja — bersih, rapi, siap ditempel di email lamaran atau chat WhatsApp HRD."
+    },
+    {
+      "eyebrow": "SKOR ATS & ENGLISH GRATIS",
+      "headline_line1": "Cek skor CV ATS gratis,",
+      "headline_line2": "plus poles ke bahasa Inggris.",
+      "cta": "Cobain Gratis · credo.web.id",
+      "visual": "screenshot",
+      "screenshot": "assets/screens/screen_cv_polish.png",
+      "screenshot_url_label": "credo.web.id  ·  Skor ATS 0-100 + English CV",
+      "screenshot_caption": "100% GRATIS  ·  LOGIN GOOGLE / GITHUB",
+      "vo_text": "Sebelum unduh ulang, kamu bisa cek Skor CV ATS gratis dan poles kalimatnya ke bahasa Indonesia atau Inggris profesional dalam satu klik. Coba sekarang di Kredo dot web dot id, link di bio."
+    }
+  ],
+  "caption_ig": "Masih kirim portofolio bentuk PDF berat atau link Google Drive berantakan? Ingat: mayoritas HRD dan klien sekarang membuka portofolio pertama kali dari layar HP.\n\nUpdate terbaru credo.web.id (100% gratis, login 1 klik pakai Google / GitHub):\n1. Upload CV PDF lama -> otomatis jadi Bento Showcase web yang rapi di HP & laptop\n2. Link Mode Rekruter (?view=pro) -> langsung membuka tab Profesional bersih tanpa gangguan sosial/hobi\n3. Skor CV ATS gratis (0-100) -> lengkap dengan 4 indikator perbaikan real-time\n4. 1-Klik Poles & Translate CV ke English ATS -> siap buat melamar perusahaan lokal maupun remote!\n\nMending kirim portofolio pakai Link Website atau PDF nih menurut kalian? Tulis di komentar!\n\nCoba gratis di credo.web.id (link di bio).\n\n#portofolio #cvats #freshgraduate #remotework #earlycareer #credo",
+  "caption_tiktok": "HRD sekarang sering buka portofolio lewat HP — file PDF berat rawan di-skip!\n\nDi credo.web.id (gratis): upload CV PDF lama -> jadi web portofolio rapi + Link Mode Rekruter + Cek Skor CV ATS 0-100 + 1 klik Poles & Translate ke English ATS.\n\nTim Link Web atau tim PDF nih? Coba gratis di credo.web.id (link di bio)!\n\n#portofolio #cvats #webportofolio #freshgraduate #careertok #credo"
+}

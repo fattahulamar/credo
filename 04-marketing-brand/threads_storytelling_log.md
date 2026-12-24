@@ -79,3 +79,13 @@ Putar pilar secara berurutan agar konten selalu segar:
 | 2026-12-27 20:00 | Credo #13 | Third Space (Ruang Ketiga) Anti-Burnout | Tidak | Dalam sosiologi ada istilah Third Space — ruang ketiga di luar rumah dan kantor/kampus... | Scheduled (`@usecredo_`) |
 | 2026-12-28 10:00 | Credo #14 | Konsistensi 15 Menit Sehari > Ledakan Semalam | Tidak | Satu hal yang jarang dibahas soal membangun karier di umur 20-an... | Scheduled (`@usecredo_`) |
 | 2026-12-28 15:00 | Credo #15 | Mulai 1 Progres Kecil + Login Google/GitHub | Ya | Menyambut fase baru di umur 20-an gak harus selalu dimulai dengan 20 resolusi muluk... (`credo.web.id`) | Scheduled (`@usecredo_`) |
+| 2026-12-28 20:00 | Credo #16 | Opini: Porto Link Website vs PDF Canva | Tidak | Debat santai: kirim portofolio enaknya Link Website atau PDF Canva? | Scheduled (`@usecredo_`) |
+| 2026-12-29 10:00 | Credo #17 | Fitur Baru: Skor CV ATS (0–100) + English | Ya | Baru aja nambahin fitur Skor CV ATS (0–100) gratis di credo.web.id... | Scheduled (`@usecredo_`) |
+| 2026-12-29 15:00 | Credo #18 | Isi Portofolio Bidang Non-Desain | Tidak | Jurusan Marketing / Admin / Finance / Pendidikan — emang perlu portofolio? | Scheduled (`@usecredo_`) |
+| 2026-12-29 20:00 | Credo #19 | Dummy Project & 7 Template Ide Proyek | Ya | Buat fresh graduate yang minder bilang portonya masih dummy project... (`credo.web.id`) | Scheduled (`@usecredo_`) |
+| 2026-12-30 10:00 | Credo #20 | Hook Umur 21, 22, 23 Bingung Arah | Tidak | Pernah gak buka HP malem-malem terus mikir sebenarnya aku lagi ngejar apa ya? | Scheduled (`@usecredo_`) |
+| 2026-12-30 15:00 | Credo #21 | Mode Rekruter (`?view=pro`) | Ya | Canggung kasih link porto kecampur hobi? Klik Salin Link Mode Rekruter... (`credo.web.id`) | Scheduled (`@usecredo_`) |
+| 2026-12-30 20:00 | Credo #22 | Mayoritas HRD Buka Porto dari HP | Tidak | Lebih dari setengah klien dan rekruter membuka link portomu pertama kali dari layar HP... | Scheduled (`@usecredo_`) |
+| 2026-12-31 10:00 | Credo #23 | CV Bahasa Indonesia vs Bahasa Inggris | Tidak | Patokan gampang: ikuti bahasa yang dipakai di deskripsi lowongannya... | Scheduled (`@usecredo_`) |
+| 2026-12-31 15:00 | Credo #24 | Resolusi Tahun Baru: Simpan 1 Progres Kecil | Ya | Jangan cuma bikin daftar target gede di notes HP. Biasain nyimpan 1 progres kecil... (`credo.web.id`) | Scheduled (`@usecredo_`) |
+| 2026-12-31 20:00 | Credo #25 | Tutup Tahun: Rayakan 1 Kemenangan Kecil | Tidak | Sebelum tahun ini resmi ditutup, boleh dong cerita 1 kemenangan kecil kamu tahun ini... | Scheduled (`@usecredo_`) |
