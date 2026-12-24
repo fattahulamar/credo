@@ -69,4 +69,10 @@ ServerSignature Off
   <Files "llms.txt">
     Header always set Content-Type "text/plain; charset=utf-8"
   </Files>
+
+  <Files "sw.js">
+    Header always set Content-Type "application/javascript; charset=utf-8"
+    Header always set Cache-Control "no-cache, no-store, must-revalidate"
+    Header always set Service-Worker-Allowed "/"
+  </Files>
 </IfModule>

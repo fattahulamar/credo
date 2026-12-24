@@ -62,6 +62,8 @@ alter table public.showcases add column if not exists difficulty text not null d
 alter table public.showcases add column if not exists xp_earned integer not null default 40;
 alter table public.showcases add column if not exists project_url text default '';
 alter table public.showcases add column if not exists co_authors text[] default '{}';
+alter table public.showcases add column if not exists show_in_feed boolean not null default true;
+alter table public.showcases add column if not exists show_in_showcase boolean not null default true;
 
 -- 3. Tabel DAILY_LOGS (Dari AI Diary — dengan Kategori & Sub-Kategori otomatis AI)
 create table if not exists public.daily_logs (

@@ -1378,6 +1378,37 @@ function isShowcaseWork(item) {
   return Boolean(item) && String(item.category || "").trim() !== "Cerita Harian";
 }
 
+function getShowcaseVisibility(item) {
+  if (!item) return { feed: true, showcase: true };
+  let feed = typeof item.show_in_feed === "boolean" ? item.show_in_feed : null;
+  let showcase = typeof item.show_in_showcase === "boolean" ? item.show_in_showcase : null;
+  const arr = Array.isArray(item.media_items) ? item.media_items : [];
+  const meta = arr.find((m) => m && typeof m === "object" && m.type === "visibility");
+  if (meta) {
+    if (feed === null && typeof meta.feed === "boolean") feed = meta.feed;
+    if (showcase === null && typeof meta.showcase === "boolean") showcase = meta.showcase;
+  }
+  return { feed: feed !== false, showcase: showcase !== false };
+}
+
+function isVisibleInFeed(item) {
+  return Boolean(item) && getShowcaseVisibility(item).feed;
+}
+
+function isVisibleInShowcase(item) {
+  return Boolean(item) && getShowcaseVisibility(item).showcase;
+}
+
+function preserveMediaMetaItems(item) {
+  const arr = Array.isArray(item?.media_items) ? item.media_items : [];
+  return arr.filter(
+    (m) =>
+      m &&
+      typeof m === "object" &&
+      (m.type === "work_type" || m.type === "cv_experience" || m.type === "visibility")
+  );
+}
+
 function getShowcaseCategoryList() {
   return SHOWCASE_CATEGORIES.filter((c) => c.id !== "Cerita Harian");
 }
@@ -4214,9 +4245,201 @@ function openNotificationsModal() {
   hydrateIcons();
 }
 
+/* ==================== APP PUSH / STREAK REMINDER NOTIFICATIONS (SW) ==================== */
+let CREDO_SW_REG = null;
+
+function isAppNotifSupported() {
+  return typeof window !== "undefined" && "Notification" in window && "serviceWorker" in navigator;
+}
+
+function getAppNotifState() {
+  const supported = isAppNotifSupported();
+  const permission = supported ? Notification.permission : "unsupported";
+  let enabled = false;
+  let hour = 19;
+  try {
+    enabled = localStorage.getItem("credo_streak_notif_enabled") === "1";
+    const savedHour = Number(localStorage.getItem("credo_streak_notif_hour"));
+    if ([18, 19, 20, 21].includes(savedHour)) hour = savedHour;
+  } catch (_) {}
+  return { supported, permission, enabled: enabled && permission === "granted", hour };
+}
+
+function registerCredoServiceWorker() {
+  if (!("serviceWorker" in navigator)) return Promise.resolve(null);
+  return navigator.serviceWorker
+    .register("./sw.js", { scope: "./" })
+    .then((reg) => {
+      CREDO_SW_REG = reg;
+      return reg;
+    })
+    .catch(() => null);
+}
+
+async function showLocalAppNotification(title, body, targetUrl = "./?tab=diary") {
+  if (!("Notification" in window) || Notification.permission !== "granted") return false;
+  const opts = {
+    body,
+    icon: "./static/media/icon-192.png",
+    badge: "./static/media/icon-192.png",
+    tag: "credo-streak-reminder",
+    renotify: true,
+    data: { url: targetUrl },
+  };
+  try {
+    if ("serviceWorker" in navigator) {
+      const reg = CREDO_SW_REG || (await registerCredoServiceWorker()) || (await navigator.serviceWorker.ready);
+      if (reg && reg.showNotification) {
+        await reg.showNotification(title, opts);
+        return true;
+      }
+    }
+  } catch (_) {}
+  try {
+    const n = new Notification(title, opts);
+    n.onclick = () => {
+      window.focus();
+      if (typeof switchTab === "function") switchTab("diary");
+      n.close();
+    };
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function toggleStreakAppNotif() {
+  if (!isAppNotifSupported()) {
+    toast(
+      tr(
+        "Browser ini belum mendukung notifikasi aplikasi. Di iPhone, tambahkan credo* ke Home Screen dulu.",
+        "This browser doesn't support app notifications yet. On iPhone, add credo* to your Home Screen first."
+      )
+    );
+    return;
+  }
+  const st = getAppNotifState();
+  if (st.enabled) {
+    try {
+      localStorage.setItem("credo_streak_notif_enabled", "0");
+    } catch (_) {}
+    toast(tr("Pengingat streak dimatikan.", "Streak reminder turned off."));
+    if (document.getElementById("notificationsModal")?.classList.contains("open")) renderNotificationsModal();
+    if (document.getElementById("streakModal")?.classList.contains("open")) renderStreakModal();
+    return;
+  }
+
+  let perm = Notification.permission;
+  if (perm === "default") {
+    try {
+      perm = await Notification.requestPermission();
+    } catch (_) {
+      perm = "denied";
+    }
+  }
+  if (perm !== "granted") {
+    toast(
+      tr(
+        "Izin notifikasi ditolak browser. Aktifkan izin notifikasi untuk credo.web.id di pengaturan browser.",
+        "Notification permission was blocked. Enable notifications for credo.web.id in your browser settings."
+      )
+    );
+    if (document.getElementById("notificationsModal")?.classList.contains("open")) renderNotificationsModal();
+    if (document.getElementById("streakModal")?.classList.contains("open")) renderStreakModal();
+    return;
+  }
+
+  try {
+    localStorage.setItem("credo_streak_notif_enabled", "1");
+  } catch (_) {}
+  await registerCredoServiceWorker();
+  await showLocalAppNotification(
+    tr("Pengingat streak credo* aktif", "credo* streak reminder is on"),
+    tr(
+      `Mulai jam ${String(st.hour).padStart(2, "0")}:00 kalau streak belum nyala, credo* bakal ngingetin kamu.`,
+      `Starting at ${String(st.hour).padStart(2, "0")}:00 if your streak isn't lit yet, credo* will remind you.`
+    )
+  );
+  toast(tr("Pengingat aplikasi aktif!", "App reminder enabled!"));
+  if (document.getElementById("notificationsModal")?.classList.contains("open")) renderNotificationsModal();
+  if (document.getElementById("streakModal")?.classList.contains("open")) renderStreakModal();
+}
+
+function setStreakNotifHour(val) {
+  const h = Number(val);
+  if (![18, 19, 20, 21].includes(h)) return;
+  try {
+    localStorage.setItem("credo_streak_notif_hour", String(h));
+  } catch (_) {}
+  toast(tr(`Jam pengingat diubah ke ${String(h).padStart(2, "0")}:00.`, `Reminder time updated to ${String(h).padStart(2, "0")}:00.`));
+}
+
+function checkAndSendStreakReminder() {
+  if (!CURRENT_SESSION?.user?.id || !STATE?.user) return;
+  const st = getAppNotifState();
+  if (!st.enabled) return;
+  if (STATE.user.streak_lit) return;
+  const now = new Date();
+  if (now.getHours() < st.hour) return;
+  const todayKey = getLocalDayKey(now);
+  let lastDay = "";
+  try {
+    lastDay = localStorage.getItem("credo_streak_notif_last_day") || "";
+  } catch (_) {}
+  if (lastDay === todayKey) return;
+  try {
+    localStorage.setItem("credo_streak_notif_last_day", todayKey);
+  } catch (_) {}
+  const count = Math.max(0, Number(STATE.user.streak || 0));
+  const title =
+    count > 0
+      ? tr(`Streak ${count} harimu belum nyala`, `Your ${count}-day streak isn't lit yet`)
+      : tr("Yuk catat progres hari ini di credo*", "Log today's progress on credo*");
+  const body = tr(
+    "Cukup tulis 1 kalimat di Diary malam ini biar perjalananmu tetap jalan.",
+    "Write just 1 line in your Diary tonight to keep your journey going."
+  );
+  showLocalAppNotification(title, body, "./?tab=diary");
+}
+
+function renderStreakNotifBanner() {
+  const st = getAppNotifState();
+  const isIosBrowser = /iPad|iPhone|iPod/.test(navigator.userAgent || "") && !window.matchMedia?.("(display-mode: standalone)").matches;
+  const statusText = !st.supported
+    ? tr("Tambahkan credo* ke Home Screen untuk mengaktifkan notifikasi aplikasi.", "Add credo* to your Home Screen to enable app notifications.")
+    : st.permission === "denied"
+      ? tr("Izin notifikasi diblokir di pengaturan browser.", "Notifications are blocked in your browser settings.")
+      : st.enabled
+        ? tr(`Aktif · diingatkan mulai ${String(st.hour).padStart(2, "0")}:00 jika streak belum nyala.`, `On · reminds you from ${String(st.hour).padStart(2, "0")}:00 if streak is off.`)
+        : tr("Notifikasi langsung di perangkat (tanpa email).", "Direct device notification (no email needed).");
+  const hourOpts = [18, 19, 20, 21]
+    .map((h) => `<option value="${h}" ${st.hour === h ? "selected" : ""}>${String(h).padStart(2, "0")}:00</option>`)
+    .join("");
+  return `
+    <div class="notif-reminder-card">
+      <div class="notif-reminder-top">
+        <div style="display:flex;align-items:flex-start;gap:9px;min-width:0;flex:1;">
+          <span style="margin-top:2px;color:var(--accent-text);flex-shrink:0;">${icon("bell")}</span>
+          <div style="min-width:0;">
+            <div style="font-weight:700;font-size:13px;">${tr("Pengingat Streak (Notif Aplikasi)", "Streak Reminder (App Notification)")}</div>
+            <div class="muted-sub" style="margin-top:2px;font-size:12px;">${statusText}${isIosBrowser && st.supported ? ` ${tr("(Di iPhone, wajib Add to Home Screen.)", "(On iPhone, Add to Home Screen first.)")}` : ""}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          ${st.enabled ? `<select class="notif-hour-select" aria-label="${tr("Jam pengingat", "Reminder hour")}" onchange="setStreakNotifHour(this.value)">${hourOpts}</select>` : ""}
+          <button type="button" class="${st.enabled ? "btn-ghost" : "btn-lime"}" style="padding:7px 12px;font-size:12px;white-space:nowrap;" onclick="toggleStreakAppNotif()">
+            ${st.enabled ? tr("Matikan", "Turn Off") : tr("Aktifkan", "Enable")}
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderNotificationsModal() {
   const body = document.getElementById("notificationsModalBody");
   if (!body) return;
+  const reminderHtml = renderStreakNotifBanner();
   const items = getEffectiveNotifications();
   const iconByType = {
     like: "heart",
@@ -4234,11 +4457,12 @@ function renderNotificationsModal() {
   };
 
   if (!items.length) {
-    body.innerHTML = `<div class="muted-sub" style="padding:20px 0;text-align:center;">${tr("Belum ada notifikasi baru. Mulai unggah karya atau sapa teman di Beranda!", "No notifications yet. Start sharing your work or connect with peers on Home!")}</div>`;
+    body.innerHTML = `${reminderHtml}<div class="muted-sub" style="padding:20px 0;text-align:center;">${tr("Belum ada notifikasi baru. Mulai unggah karya atau sapa teman di Beranda!", "No notifications yet. Start sharing your work or connect with peers on Home!")}</div>`;
     return;
   }
 
   body.innerHTML = `
+    ${reminderHtml}
     <div class="notif-list">
       ${items
         .map((rawItem) => {
@@ -4745,10 +4969,10 @@ function renderHome() {
     : "";
 
   const showcaseMap = new Map(SB_SHOWCASES.map((x) => [x.id, x]));
-  const feedItems = SB_SHOWCASES.map((s) => mapShowcaseToFeedItem(s, showcaseMap));
+  const feedItems = SB_SHOWCASES.filter((s) => isVisibleInFeed(s)).map((s) => mapShowcaseToFeedItem(s, showcaseMap));
 
   const myPortfolios = myId
-    ? SB_SHOWCASES.filter((s) => s.user_id === myId && (s.category || "") !== "Cerita Harian")
+    ? SB_SHOWCASES.filter((s) => s.user_id === myId && isShowcaseWork(s) && isVisibleInShowcase(s))
     : [];
   const attachedPortfolio = UI.quickAttachedShowcaseId ? showcaseMap.get(UI.quickAttachedShowcaseId) || null : null;
 
@@ -5029,7 +5253,7 @@ function renderStoryCard(p, opts = {}) {
         <div style="display:flex;gap:6px;flex-shrink:0;">
           ${
             isOwner
-              ? `<button class="icon-btn" title="${tr("Hapus postingan", "Delete post")}" onclick="openDeletePostModal('${p.id}', '${esc(p.title || "")}')" aria-label="${tr("Hapus postingan", "Delete post")}">${icon("trash")}</button>`
+              ? `<button class="icon-btn" title="${tr("Hapus postingan dari Beranda", "Remove post from Home")}" onclick="openDeletePostModal('${p.id}', '${esc(p.title || "")}', 'feed')" aria-label="${tr("Hapus postingan", "Delete post")}">${icon("trash")}</button>`
               : `<button class="icon-btn" title="${tr("Laporkan postingan", "Report post")}" onclick="openReportModal('${p.kind}', '${p.id}', '${esc(p.title || p.author)}')" aria-label="${tr("Laporkan postingan", "Report post")}">${icon("flag")}</button>`
           }
         </div>
@@ -5485,15 +5709,92 @@ async function toggleRepost(showcaseId) {
   }
 }
 
-function openDeletePostModal(showcaseId, title) {
-  document.getElementById("deletePostModalBody").innerHTML = `
-    <p style="font-size:13.5px;margin:0 0 14px;">${tr("Target", "Item")}: <strong>${esc(title || tr("Postingan ini", "This post"))}</strong></p>
-    <div class="modal-actions">
-      <button type="button" class="btn-ghost" onclick="closeModal('deletePostModal')">${tr("Batal", "Cancel")}</button>
-      <button type="button" class="btn-danger-solid" style="padding:9px 16px;" onclick="confirmDeleteShowcase('${esc(showcaseId)}')">${tr("Ya, Hapus", "Yes, Delete")}</button>
-    </div>
-  `;
+function openDeletePostModal(showcaseId, title, context = "feed") {
+  const item = SB_SHOWCASES.find((s) => s.id === showcaseId) || null;
+  const isWork = item ? isShowcaseWork(item) : false;
+  const vis = getShowcaseVisibility(item);
+  const safeTitle = esc(title || tr("Postingan ini", "This post"));
+  const safeId = esc(showcaseId);
+
+  const headTitle = document.querySelector("#deletePostModal .modal-head h3");
+  const headSub = document.querySelector("#deletePostModal .modal-head .muted-sub");
+
+  if (context === "feed" && isWork && vis.showcase) {
+    if (headTitle) headTitle.textContent = tr("Hapus dari Beranda?", "Remove from Home?");
+    if (headSub) headSub.textContent = tr("Karya ini tetap aman tersimpan di Showcase profilmu kecuali kamu memilih hapus permanen.", "This work will stay safe in your profile Showcase unless you choose permanent delete.");
+    document.getElementById("deletePostModalBody").innerHTML = `
+      <p style="font-size:13.5px;margin:0 0 14px;">${tr("Target", "Item")}: <strong>${safeTitle}</strong></p>
+      <div class="modal-actions" style="flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn-ghost" onclick="closeModal('deletePostModal')">${tr("Batal", "Cancel")}</button>
+        <button type="button" class="btn-ghost" style="border-color:#EF4444;color:#EF4444;" onclick="confirmDeleteShowcase('${safeId}')">${tr("Hapus permanen keduanya", "Delete both permanently")}</button>
+        <button type="button" class="btn-danger-solid" style="padding:9px 16px;" onclick="confirmHideShowcaseFromScope('${safeId}', 'feed')">${tr("Hapus dari Beranda saja", "Remove from Home only")}</button>
+      </div>
+    `;
+  } else if (context === "showcase" && isWork && vis.feed) {
+    if (headTitle) headTitle.textContent = tr("Hapus dari Showcase?", "Remove from Showcase?");
+    if (headSub) headSub.textContent = tr("Postingan ini tetap tampil di Beranda kecuali kamu memilih hapus permanen.", "This post will stay visible on Home unless you choose permanent delete.");
+    document.getElementById("deletePostModalBody").innerHTML = `
+      <p style="font-size:13.5px;margin:0 0 14px;">${tr("Target", "Item")}: <strong>${safeTitle}</strong></p>
+      <div class="modal-actions" style="flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn-ghost" onclick="closeModal('deletePostModal')">${tr("Batal", "Cancel")}</button>
+        <button type="button" class="btn-ghost" style="border-color:#EF4444;color:#EF4444;" onclick="confirmDeleteShowcase('${safeId}')">${tr("Hapus permanen keduanya", "Delete both permanently")}</button>
+        <button type="button" class="btn-danger-solid" style="padding:9px 16px;" onclick="confirmHideShowcaseFromScope('${safeId}', 'showcase')">${tr("Hapus dari Showcase saja", "Remove from Showcase only")}</button>
+      </div>
+    `;
+  } else {
+    if (headTitle) headTitle.textContent = tr("Hapus postingan ini?", "Delete this post?");
+    if (headSub) headSub.textContent = tr("Postingan akan dihapus permanen.", "This post will be permanently deleted.");
+    document.getElementById("deletePostModalBody").innerHTML = `
+      <p style="font-size:13.5px;margin:0 0 14px;">${tr("Target", "Item")}: <strong>${safeTitle}</strong></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" onclick="closeModal('deletePostModal')">${tr("Batal", "Cancel")}</button>
+        <button type="button" class="btn-danger-solid" style="padding:9px 16px;" onclick="confirmDeleteShowcase('${safeId}')">${tr("Ya, Hapus", "Yes, Delete")}</button>
+      </div>
+    `;
+  }
   openModal("deletePostModal");
+}
+
+async function confirmHideShowcaseFromScope(showcaseId, scope) {
+  const user = requireAuthOrPrompt();
+  if (!user) return;
+  const item = SB_SHOWCASES.find((s) => s.id === showcaseId);
+  if (!item) return;
+  const btn = document.querySelector("#deletePostModalBody .btn-danger-solid");
+  setButtonLoading(btn, true, tr("Menyimpan...", "Updating..."));
+  startGlobalLoading();
+  try {
+    const curVis = getShowcaseVisibility(item);
+    const nextFeed = scope === "feed" ? false : curVis.feed;
+    const nextShowcase = scope === "showcase" ? false : curVis.showcase;
+
+    const colPayload = scope === "feed" ? { show_in_feed: false } : { show_in_showcase: false };
+    let { error } = await SB.from("showcases").update(colPayload).eq("id", showcaseId).eq("user_id", user.id);
+
+    if (error && (error.code === "42703" || /show_in_feed|show_in_showcase|schema cache|column/i.test(String(error.message || "")))) {
+      // Seamless fallback using existing media_items jsonb column (syncs across devices with zero SQL migration)
+      const baseItems = Array.isArray(item.media_items)
+        ? item.media_items.filter((m) => !(m && typeof m === "object" && m.type === "visibility"))
+        : [];
+      const nextItems = [...baseItems, { type: "visibility", feed: nextFeed, showcase: nextShowcase }];
+      ({ error } = await SB.from("showcases").update({ media_items: nextItems }).eq("id", showcaseId).eq("user_id", user.id));
+    }
+    if (error) throw error;
+
+    await syncSupabaseData();
+    closeModal("deletePostModal");
+    toast(
+      scope === "feed"
+        ? tr("Dihapus dari Beranda. Karya tetap tersimpan di Showcase profilmu.", "Removed from Home. Your work stays safe in your Showcase.")
+        : tr("Dilepas dari Showcase. Postingan tetap tampil di Beranda.", "Removed from Showcase. Your post stays visible on Home.")
+    );
+    renderApp();
+  } catch (err) {
+    setButtonLoading(btn, false);
+    toast(err.message);
+  } finally {
+    stopGlobalLoading();
+  }
 }
 
 async function confirmDeleteShowcase(showcaseId) {
@@ -6020,6 +6321,7 @@ function renderProfile() {
     ? SB_SHOWCASES.filter(
         (s) =>
           isShowcaseWork(s) &&
+          isVisibleInShowcase(s) &&
           (s.user_id === targetId ||
             (myHandleLower && Array.isArray(s.co_authors) && s.co_authors.some((ca) => String(ca).toLowerCase() === myHandleLower)))
       )
@@ -6678,7 +6980,7 @@ function renderShowcaseFlow(userShowcases, isOther = false, profileUserId = null
                     <button type="button" class="manage-act-btn" title="Geser mundur" aria-label="Geser mundur" ${idx === 0 ? "disabled" : ""} onclick='moveShowcaseItem("${esc(item.id)}", -1, ${visibleJson})'>${icon("chevronUp")}</button>
                     <button type="button" class="manage-act-btn" title="Geser maju" aria-label="Geser maju" ${idx === visibleItems.length - 1 ? "disabled" : ""} onclick='moveShowcaseItem("${esc(item.id)}", 1, ${visibleJson})'>${icon("chevronDown")}</button>
                     <button type="button" class="manage-act-btn" title="Edit karya" aria-label="Edit karya" onclick="openEditShowcaseModal('${esc(item.id)}')">${icon("edit")}</button>
-                    <button type="button" class="manage-act-btn danger" title="Hapus karya" aria-label="Hapus karya" onclick="openDeletePostModal('${esc(item.id)}', '${esc(item.title || "")}')">${icon("trash")}</button>
+                    <button type="button" class="manage-act-btn danger" title="Hapus dari Showcase" aria-label="Hapus karya" onclick="openDeletePostModal('${esc(item.id)}', '${esc(item.title || "")}', 'showcase')">${icon("trash")}</button>
                   </div>
                   <div class="bento-body-click" onclick="openSupabaseShowcaseDetail('${esc(item.id)}')" style="cursor:pointer;">
                     ${expMeta?.company ? `<div class="bento-exp-company">${esc(expMeta.company)}</div>` : `<span class="bento-cat">${esc(item.category || "Showcase")}</span>`}
@@ -6787,7 +7089,7 @@ async function persistShowcaseCustomCover(showcaseId, coverUrl) {
   const updatedVisuals = coverUrl
     ? [{ type: "image", url: coverUrl }, ...existingVisuals.filter((m) => m.url !== coverUrl)].slice(0, MAX_MEDIA_ITEMS)
     : existingVisuals;
-  const packed = [...updatedVisuals, ...existingFiles];
+  const packed = [...updatedVisuals, ...existingFiles, ...preserveMediaMetaItems(item)];
 
   if (SB && CURRENT_SESSION?.user?.id && item.user_id === CURRENT_SESSION.user.id) {
     try {
@@ -7104,10 +7406,14 @@ async function submitEditShowcase(e) {
           ...visuals.filter((m) => m.url !== UI.editingShowcaseCoverUrl),
         ].slice(0, MAX_MEDIA_ITEMS);
         payload.cover_url = UI.editingShowcaseCoverUrl;
+        const curVisMeta = curItem
+          ? preserveMediaMetaItems(curItem).filter((m) => m.type !== "cv_experience")
+          : [];
         payload.media_items = [
           ...merged,
           ...files,
           ...(curExpMeta ? [{ type: "cv_experience", ...curExpMeta }] : []),
+          ...curVisMeta,
         ];
       }
       let { error } = await SB.from("showcases").update(payload).eq("id", id).eq("user_id", CURRENT_SESSION.user.id);
@@ -7240,7 +7546,7 @@ function openSupabaseShowcaseDetail(showcaseId) {
       ${
         isOwner
           ? `<button class="info-chip" onclick="closeModal('portfolioModal');openEditShowcaseModal('${item.id}')">${icon("edit")}<span>Edit</span></button>
-             <button class="info-chip" style="border-color:#EF4444;color:#EF4444;" onclick="closeModal('portfolioModal');openDeletePostModal('${item.id}', '${esc(item.title)}')">${icon("trash")}<span>${tr("Hapus", "Delete")}</span></button>`
+             <button class="info-chip" style="border-color:#EF4444;color:#EF4444;" onclick="closeModal('portfolioModal');openDeletePostModal('${item.id}', '${esc(item.title)}', 'showcase')">${icon("trash")}<span>${tr("Hapus", "Delete")}</span></button>`
           : `<button class="info-chip" onclick="closeModal('portfolioModal');openReportModal('showcase', '${item.id}', '${esc(item.title)}')">${icon("flag")}<span>${tr("Laporkan", "Report")}</span></button>`
       }
     </div>
@@ -7263,6 +7569,7 @@ function resolveTargetProfileData(targetUserId) {
     ? SB_SHOWCASES.filter(
         (s) =>
           isShowcaseWork(s) &&
+          isVisibleInShowcase(s) &&
           (s.user_id === uid ||
             (handleLower && Array.isArray(s.co_authors) && s.co_authors.some((ca) => String(ca).toLowerCase() === handleLower)))
       )
@@ -12930,6 +13237,7 @@ function renderStreakModal() {
         </div>
       </div>
     </div>
+    ${renderStreakNotifBanner()}
     <span class="mono-tag">${tr("7 TINGKAT RING STREAK", "7 STREAK RING TIERS")}</span>
     <div style="display:flex;flex-direction:column;gap:7px;margin-top:8px;">
       ${[...STREAK_TIERS]
@@ -13082,22 +13390,6 @@ function renderAuthModal() {
       ${langSwitchHtml}
     </div>
 
-    <div class="oauth-btn-stack">
-      <div class="oauth-google-slot" id="googleGisSlot">
-        <div id="googleGisButtonHost" class="oauth-gis-host" aria-label="${tr("Lanjutkan dengan Google", "Continue with Google")}"></div>
-        <button type="button" id="oauthGoogleBtn" class="oauth-btn" onclick="signInWithOAuthProvider('google')">
-          ${googleBrandSvg}
-          <span>${tr("Lanjutkan dengan Google", "Continue with Google")}</span>
-        </button>
-      </div>
-      <button type="button" id="oauthGithubBtn" class="oauth-btn" onclick="signInWithOAuthProvider('github')">
-        ${githubBrandSvg}
-        <span>${tr("Lanjutkan dengan GitHub", "Continue with GitHub")}</span>
-      </button>
-    </div>
-
-    <div class="auth-divider"><span>${tr("atau dengan email", "or with email")}</span></div>
-
     <form onsubmit="submitEmailAuth(event)" class="modal-form">
       ${
         UI.authMode === "signup"
@@ -13138,6 +13430,20 @@ function renderAuthModal() {
         ${UI.authMode === "signup" ? tr("Daftar & Buat Profil", "Sign Up & Create Profile") : tr("Masuk dengan Email", "Sign In with Email")}
       </button>
     </form>
+
+    <div class="auth-divider"><span>${tr("atau login dengan", "or log in with")}</span></div>
+
+    <div class="oauth-logo-row" role="group" aria-label="${tr("Login dengan akun sosial", "Sign in with social account")}">
+      <div class="oauth-google-icon-slot" id="googleGisSlot">
+        <div id="googleGisButtonHost" class="oauth-gis-icon-host" aria-label="Google"></div>
+        <button type="button" id="oauthGoogleBtn" class="oauth-logo-btn" onclick="signInWithOAuthProvider('google')" aria-label="Google" title="Google">
+          ${googleBrandSvg}
+        </button>
+      </div>
+      <button type="button" id="oauthGithubBtn" class="oauth-logo-btn" onclick="signInWithOAuthProvider('github')" aria-label="GitHub" title="GitHub">
+        ${githubBrandSvg}
+      </button>
+    </div>
     <div class="auth-gate-footer">
       ${tr("Dengan melanjutkan, kamu menyetujui", "By continuing, you agree to the")} <a href="./terms.html" target="_blank" rel="noopener">${tr("Syarat &amp; Ketentuan", "Terms of Service")}</a> ${tr("dan", "and")} <a href="./privacy.html" target="_blank" rel="noopener">${tr("Kebijakan Privasi credo*", "credo* Privacy Policy")}</a>.
       <div style="margin-top:6px;">
@@ -13264,13 +13570,10 @@ function mountGoogleGisButton(attempt = 0) {
 
       liveHost.innerHTML = "";
       window.google.accounts.id.renderButton(liveHost, {
-        type: "standard",
+        type: "icon",
         theme: isDark ? "filled_black" : "outline",
         size: "large",
-        text: "continue_with",
-        shape: "rectangular",
-        logo_alignment: "center",
-        width: slotWidth,
+        shape: "square",
         locale: isEn() ? "en" : "id",
       });
 
@@ -13289,13 +13592,24 @@ async function signInWithOAuthProvider(provider) {
     toast(tr("Konfigurasi Supabase belum dimuat.", "Supabase configuration is not loaded."));
     return;
   }
-  const cleanProvider = provider === "github" ? "github" : "google";
-  const label = cleanProvider === "github" ? "GitHub" : "Google";
-  const btn = document.getElementById(cleanProvider === "github" ? "oauthGithubBtn" : "oauthGoogleBtn");
+  const cleanProvider =
+    provider === "github"
+      ? "github"
+      : provider === "linkedin_oidc" || provider === "linkedin"
+        ? "linkedin_oidc"
+        : "google";
+  const label = cleanProvider === "github" ? "GitHub" : cleanProvider === "linkedin_oidc" ? "LinkedIn" : "Google";
+  const btnId =
+    cleanProvider === "github"
+      ? "oauthGithubBtn"
+      : cleanProvider === "linkedin_oidc"
+        ? "oauthLinkedinBtn"
+        : "oauthGoogleBtn";
+  const btn = document.getElementById(btnId);
   const notice = document.getElementById("authNoticeMsg");
-  setButtonLoading(btn, true, tr(`Menghubungkan ke ${label}...`, `Connecting to ${label}...`));
+  if (btn) btn.disabled = true;
   startGlobalLoading();
-  if (notice) notice.textContent = tr(`Mengarahkan ke halaman login ${label}...`, `Redirecting to ${label} sign-in...`);
+  if (notice) notice.textContent = tr(`Menghubungkan ke ${label}...`, `Connecting to ${label}...`);
   try {
     const redirectTo = `${window.location.origin}${window.location.pathname || "/"}`;
     const options = { redirectTo };
@@ -13308,7 +13622,7 @@ async function signInWithOAuthProvider(provider) {
     });
     if (error) throw error;
   } catch (err) {
-    setButtonLoading(btn, false);
+    if (btn) btn.disabled = false;
     stopGlobalLoading();
     const msg = translateAuthError(err);
     if (notice) notice.textContent = msg;
@@ -13647,6 +13961,12 @@ async function bootstrap() {
       } else if (cleanU) {
         toast(tr(`Profil @${cleanU} tidak ditemukan.`, `Profile @${cleanU} not found.`));
       }
+    } else if (params.get("tab")) {
+      const targetTab = String(params.get("tab") || "").trim().toLowerCase();
+      if (["home", "diary", "guilds", "missions", "profile", "guide"].includes(targetTab)) {
+        UI.tab = targetTab;
+        deepLinked = true;
+      }
     }
   } catch (_) {}
 
@@ -13659,6 +13979,19 @@ async function bootstrap() {
   renderApp();
   enforceAuthGate();
   dismissAppLaunchSplash();
+  registerCredoServiceWorker();
+  setTimeout(() => checkAndSendStreakReminder(), 1800);
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.addEventListener("message", (ev) => {
+      if (ev.data && ev.data.type === "CREDO_NAV") {
+        switchTab("diary");
+      }
+    });
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") checkAndSendStreakReminder();
+  });
 
   // Midnight day-rollover watcher: automatically turns streak OFF when local date changes
   let lastWatchedDayKey = getLocalDayKey(new Date());
@@ -13674,6 +14007,7 @@ async function bootstrap() {
       }
       renderChrome();
     }
+    checkAndSendStreakReminder();
   }, 60000);
 
   if (!isAuthLocked() && !deepLinked) {

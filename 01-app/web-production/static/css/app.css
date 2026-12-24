@@ -6502,7 +6502,108 @@ a.profile-menu-item {
   height: 13px;
 }
 
-/* Social OAuth Buttons (Google & GitHub) */
+/* Streak App Notification Reminder Card */
+.notif-reminder-card {
+  margin-bottom: 12px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+}
+
+.notif-reminder-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.notif-hour-select {
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* Social OAuth Logo-Only Row (Google, GitHub, LinkedIn) */
+.oauth-logo-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+.oauth-google-icon-slot {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.oauth-gis-icon-host {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+}
+
+.oauth-gis-icon-host.ready {
+  display: flex;
+}
+
+.oauth-gis-icon-host > div,
+.oauth-gis-icon-host iframe {
+  margin: 0 auto !important;
+}
+
+.oauth-logo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.oauth-logo-btn:hover:not(:disabled) {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong, rgba(167, 75, 49, 0.45));
+  transform: translateY(-1px);
+}
+
+.oauth-logo-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.oauth-logo-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.oauth-logo-btn .oauth-btn-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.oauth-logo-btn-linkedin {
+  color: #0A66C2;
+}
+
 .oauth-btn-stack {
   display: flex;
   flex-direction: column;
@@ -6577,7 +6678,7 @@ a.profile-menu-item {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 2px 0 12px;
+  margin: 14px 0 12px;
   color: var(--text-secondary);
   font-size: 11.5px;
   font-weight: 500;
