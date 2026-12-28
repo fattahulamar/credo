@@ -528,3 +528,10 @@ $$;
 
 revoke all on function public.delete_my_account() from public;
 grant execute on function public.delete_my_account() to authenticated;
+
+
+-- =====================================================================
+-- MODERASI ADMIN (admin@credo.web.id)
+-- Untuk mengaktifkan fitur Admin Panel, Blokir User, Peringatan Resmi,
+-- dan Audit Log, jalankan pula berkas: database/admin_moderation.sql
+-- =====================================================================

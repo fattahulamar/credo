@@ -1,4 +1,5 @@
 const CREDO_CONTACT_EMAIL = "admin@credo.web.id";
+const CREDO_ADMIN_EMAIL = "admin@credo.web.id";
 const CREDO_TRAKTEER_URL = "https://trakteer.id/credo/tip";
 const CREDO_GOOGLE_CLIENT_ID = "141301353144-3rsd0efclqp0tdj6ipegos8migencp98.apps.googleusercontent.com";
 let GOOGLE_GIS_RAW_NONCE = "";
@@ -63,6 +64,8 @@ const ICONS = {
   instagram: `<svg viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>`,
   github: `<svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 1.5C6.2 1.5 1.5 6.2 1.5 12c0 4.65 3.01 8.59 7.19 9.98.53.1.72-.23.72-.51 0-.25-.01-.93-.01-1.82-2.92.64-3.54-1.41-3.54-1.41-.48-1.21-1.17-1.54-1.17-1.54-.96-.65.07-.64.07-.64 1.06.08 1.61 1.09 1.61 1.09.94 1.61 2.47 1.15 3.07.88.1-.68.37-1.15.67-1.41-2.33-.27-4.79-1.17-4.79-5.2 0-1.15.41-2.09 1.09-2.82-.11-.27-.47-1.34.1-2.79 0 0 .89-.28 2.9 1.08a10.1 10.1 0 0 1 5.28 0c2.01-1.36 2.9-1.08 2.9-1.08.58 1.45.21 2.52.1 2.79.68.73 1.09 1.67 1.09 2.82 0 4.04-2.46 4.93-4.81 5.19.38.33.72.97.72 1.96 0 1.42-.01 2.56-.01 2.91 0 .28.19.61.73.51A10.51 10.51 0 0 0 22.5 12C22.5 6.2 17.8 1.5 12 1.5z"/></svg>`,
   linkedin: `<svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M19.5 3h-15A1.5 1.5 0 0 0 3 4.5v15A1.5 1.5 0 0 0 4.5 21h15a1.5 1.5 0 0 0 1.5-1.5v-15A1.5 1.5 0 0 0 19.5 3zM8.34 18.34H5.67V9.76h2.67v8.58zM7 8.58a1.55 1.55 0 1 1 0-3.1 1.55 1.55 0 0 1 0 3.1zm11.34 9.76h-2.66v-4.17c0-1-.02-2.28-1.39-2.28-1.39 0-1.6 1.09-1.6 2.21v4.24h-2.66V9.76h2.56v1.17h.04c.36-.67 1.22-1.39 2.52-1.39 2.7 0 3.19 1.77 3.19 4.08v4.72z"/></svg>`,
+  shield: `<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>`,
+  ban: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>`,
 };
 
 function stripEmojis(text) {
@@ -863,7 +866,21 @@ let SB_GUILDS = [];
 let SB_GUILD_MEMBERS = [];
 let SB_COMPETITIONS = [];
 let SB_COMPETITION_ENTRIES = [];
+let SB_ADMIN_REPORTS = [];
+let SB_ADMIN_AUDIT_LOGS = [];
+let SB_USER_WARNINGS = [];
+let SB_ADMIN_MODERATION_READY = true;
 let SB_SCHEMA_READY = true;
+
+function isCurrentUserAdmin() {
+  const email = String(CURRENT_SESSION?.user?.email || "").trim().toLowerCase();
+  return Boolean(CURRENT_SESSION?.user && email === CREDO_ADMIN_EMAIL);
+}
+
+function isCurrentUserBanned() {
+  if (!CURRENT_SESSION?.user || isCurrentUserAdmin()) return false;
+  return Boolean(STATE?.user?.is_banned);
+}
 
 const DEFAULT_COMPETITIONS = [
   {
@@ -892,6 +909,12 @@ const UI = {
   lastRenderedTab: "",
   guideSection: "titles",
   homeFilter: "semua",
+  adminTab: "reports",
+  adminReportFilter: "open",
+  adminUserQuery: "",
+  adminUserFilter: "all",
+  adminPostQuery: "",
+  warningModalShownId: "",
   quickText: "",
   quickShowLink: false,
   quickLink: "",
@@ -3283,6 +3306,10 @@ function mapProfileRow(row) {
     life_title_name: lifeName,
     pro_title: findTitleMeta(proName),
     life_title: findTitleMeta(lifeName),
+    is_banned: Boolean(row.is_banned),
+    banned_reason: String(row.banned_reason || "").trim(),
+    banned_at: row.banned_at || null,
+    warning_count: Math.max(0, Number(row.warning_count ?? 0)),
   };
 }
 
@@ -3382,6 +3409,9 @@ async function syncSupabaseData() {
       guildMembersRes,
       compsRes,
       compEntriesRes,
+      userWarningsRes,
+      adminReportsRes,
+      adminAuditRes,
     ] = await Promise.all([
       safeQuery(SB.from("profiles").select("*").order("xp", { ascending: false }).limit(200)),
       safeQuery(SB.from("showcases").select("*").order("created_at", { ascending: false }).limit(100)),
@@ -3407,6 +3437,23 @@ async function syncSupabaseData() {
       safeQuery(SB.from("guild_members").select("guild_id, user_id").limit(500)),
       safeQuery(SB.from("competitions").select("*").order("created_at", { ascending: false }).limit(100)),
       safeQuery(SB.from("competition_entries").select("competition_id, user_id").limit(500)),
+      CURRENT_SESSION?.user?.id
+        ? safeQuery(
+            isCurrentUserAdmin()
+              ? SB.from("user_warnings").select("*").order("created_at", { ascending: false }).limit(200)
+              : SB.from("user_warnings")
+                  .select("*")
+                  .eq("user_id", CURRENT_SESSION.user.id)
+                  .order("created_at", { ascending: false })
+                  .limit(30)
+          )
+        : Promise.resolve({ data: [], error: null }),
+      isCurrentUserAdmin()
+        ? safeQuery(SB.from("reports").select("*").order("created_at", { ascending: false }).limit(200))
+        : Promise.resolve({ data: [], error: null }),
+      isCurrentUserAdmin()
+        ? safeQuery(SB.from("admin_audit_logs").select("*").order("created_at", { ascending: false }).limit(150))
+        : Promise.resolve({ data: [], error: null }),
     ]);
 
     if (profRes.error && String(profRes.error.message || "").toLowerCase().includes("does not exist")) {
@@ -3441,6 +3488,24 @@ async function syncSupabaseData() {
     SB_GUILD_MEMBERS = guildMembersRes.data || [];
     SB_COMPETITIONS = compsRes.data || [];
     SB_COMPETITION_ENTRIES = compEntriesRes.data || [];
+    const modMissing = [userWarningsRes?.error, adminAuditRes?.error].some(
+      (e) => e && /does not exist|relation|404/i.test(String(e.message || ""))
+    );
+    SB_ADMIN_MODERATION_READY = !modMissing;
+    SB_USER_WARNINGS = userWarningsRes?.error ? [] : userWarningsRes?.data || [];
+    SB_ADMIN_REPORTS = adminReportsRes?.error
+      ? []
+      : (adminReportsRes?.data || []).map((row) => ({
+          ...row,
+          status: row.status || "open",
+          reporter: row.reporter_id ? profMap.get(row.reporter_id) || null : null,
+        }));
+    SB_ADMIN_AUDIT_LOGS = adminAuditRes?.error
+      ? []
+      : (adminAuditRes?.data || []).map((row) => ({
+          ...row,
+          target_profile: row.target_user_id ? profMap.get(row.target_user_id) || null : null,
+        }));
 
     if (STATE) {
       rebuildCommunityCollections();
@@ -3470,7 +3535,13 @@ async function syncSupabaseData() {
 }
 
 function requireAuthOrPrompt(message = null) {
-  if (CURRENT_SESSION?.user) return CURRENT_SESSION.user;
+  if (CURRENT_SESSION?.user) {
+    if (isCurrentUserBanned()) {
+      openBannedInfoModal();
+      return null;
+    }
+    return CURRENT_SESSION.user;
+  }
   toast(message || tr("Silakan masuk atau daftar akun terlebih dahulu.", "Please sign in or create an account first."));
   openAuthModal();
   return null;
@@ -3937,6 +4008,25 @@ function renderChrome() {
     btn.classList.toggle("active", btn.getAttribute("data-tab") === activeNavTab);
   });
 
+  const isAdmin = isCurrentUserAdmin();
+  const openReportCount = isAdmin
+    ? SB_ADMIN_REPORTS.filter((r) => (r.status || "open") === "open").length
+    : 0;
+  const adminNavBtn = document.getElementById("desktopNavAdmin");
+  const adminNavBadge = document.getElementById("adminNavBadge");
+  const adminHeaderBtn = document.getElementById("headerAdminBtn");
+  const adminHeaderBadge = document.getElementById("adminHeaderBadge");
+  if (adminNavBtn) adminNavBtn.style.display = isAdmin ? "" : "none";
+  if (adminHeaderBtn) adminHeaderBtn.style.display = isAdmin ? "" : "none";
+  if (adminNavBadge) {
+    adminNavBadge.style.display = isAdmin && openReportCount > 0 ? "inline-flex" : "none";
+    adminNavBadge.textContent = openReportCount > 99 ? "99+" : String(openReportCount);
+  }
+  if (adminHeaderBadge) {
+    adminHeaderBadge.style.display = isAdmin && openReportCount > 0 ? "inline-flex" : "none";
+    adminHeaderBadge.textContent = openReportCount > 99 ? "99+" : String(openReportCount);
+  }
+
   const mini = document.getElementById("sidebarMiniCard");
   if (mini) {
     const lv = computeLevelStateFromXp(u.xp);
@@ -3944,7 +4034,10 @@ function renderChrome() {
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;cursor:pointer;" onclick="openOwnProfile()">
         ${renderAvatar(u.avatar, u.streak, "avatar-sm", u.avatar_url)}
         <div style="min-width:0;">
-          <div style="font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(u.name)}</div>
+          <div style="font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px;">
+            <span style="overflow:hidden;text-overflow:ellipsis;">${esc(u.name)}</span>
+            ${isAdmin ? `<span class="admin-role-pill">ADMIN</span>` : ""}
+          </div>
           <div style="font-size:12px;color:var(--text-muted);">${esc(u.handle)}</div>
         </div>
       </div>
@@ -4453,6 +4546,8 @@ function renderNotificationsModal() {
     coauthor: "users",
     title_unlock: "award",
     title_almost: "sparkles",
+    admin_warning: "shield",
+    admin_notice: "alertCircle",
     system: "bell",
   };
 
@@ -4795,16 +4890,22 @@ function renderApp() {
   const tabChanged = UI.lastRenderedTab !== UI.tab;
   UI.lastRenderedTab = UI.tab;
 
-  if (UI.tab === "home") root.innerHTML = renderHome();
-  else if (UI.tab === "post") root.innerHTML = renderSinglePost();
-  else if (UI.tab === "diary") root.innerHTML = renderDiary();
-  else if (UI.tab === "profile") root.innerHTML = renderProfile();
+  if (UI.tab === "admin" && !isCurrentUserAdmin()) {
+    UI.tab = "home";
+  }
+
+  const bannedBanner = isCurrentUserBanned() ? renderBannedAccountBanner() : "";
+  if (UI.tab === "home") root.innerHTML = bannedBanner + renderHome();
+  else if (UI.tab === "post") root.innerHTML = bannedBanner + renderSinglePost();
+  else if (UI.tab === "diary") root.innerHTML = bannedBanner + renderDiary();
+  else if (UI.tab === "profile") root.innerHTML = bannedBanner + renderProfile();
+  else if (UI.tab === "admin") root.innerHTML = renderAdminPanel();
   else if (UI.tab === "titles") {
     UI.guideSection = "titles";
-    root.innerHTML = renderGuide();
-  } else if (UI.tab === "guide") root.innerHTML = renderGuide();
-  else if (UI.tab === "privacy") root.innerHTML = renderPrivacy();
-  else root.innerHTML = renderHome();
+    root.innerHTML = bannedBanner + renderGuide();
+  } else if (UI.tab === "guide") root.innerHTML = bannedBanner + renderGuide();
+  else if (UI.tab === "privacy") root.innerHTML = bannedBanner + renderPrivacy();
+  else root.innerHTML = bannedBanner + renderHome();
 
   if (tabChanged) {
     root.classList.remove("view-entering");
@@ -4815,6 +4916,7 @@ function renderApp() {
   updatePageMeta();
   trackPageView(UI.tab);
   hydrateIcons();
+  maybeShowUnreadWarningModal();
   if (UI.tab === "home") {
     renderPendingMediaStrip("quick");
   } else if (UI.tab === "diary") {
@@ -5254,7 +5356,10 @@ function renderStoryCard(p, opts = {}) {
           ${
             isOwner
               ? `<button class="icon-btn" title="${tr("Hapus postingan dari Beranda", "Remove post from Home")}" onclick="openDeletePostModal('${p.id}', '${esc(p.title || "")}', 'feed')" aria-label="${tr("Hapus postingan", "Delete post")}">${icon("trash")}</button>`
-              : `<button class="icon-btn" title="${tr("Laporkan postingan", "Report post")}" onclick="openReportModal('${p.kind}', '${p.id}', '${esc(p.title || p.author)}')" aria-label="${tr("Laporkan postingan", "Report post")}">${icon("flag")}</button>`
+              : isCurrentUserAdmin() && isShowcase
+                ? `<button class="icon-btn admin-icon-danger" title="${tr("Hapus Postingan (Admin)", "Delete Post (Admin)")}" onclick="openAdminDeletePostModal('${esc(p.id)}')" aria-label="${tr("Hapus Postingan (Admin)", "Delete Post (Admin)")}">${icon("trash")}</button>
+                   <button class="icon-btn admin-icon-warn" title="${tr("Peringatkan Penulis (Admin)", "Warn Author (Admin)")}" onclick="openAdminWarnModal('${esc(p.user_id || "")}', '${esc(p.id)}')" aria-label="${tr("Peringatkan Penulis", "Warn Author")}">${icon("shield")}</button>`
+                : `<button class="icon-btn" title="${tr("Laporkan postingan", "Report post")}" onclick="openReportModal('${p.kind}', '${p.id}', '${esc(p.title || p.author)}')" aria-label="${tr("Laporkan postingan", "Report post")}">${icon("flag")}</button>`
           }
         </div>
       </div>
@@ -5378,7 +5483,13 @@ function renderSingleCommentItemHtml(c, showcaseId, myId, isReply = false, rootI
             <span class="post-time">${esc(cHandle)}${cHandle ? " · " : ""}${esc(formatTimeAgo(c.created_at))}</span>
           </div>
         </div>
-        ${isMine ? `<button type="button" class="comment-del-btn" onclick="deleteComment('${esc(c.id)}')" title="${tr("Hapus komentar", "Delete comment")}">${tr("Hapus", "Delete")}</button>` : ""}
+        ${
+          isMine
+            ? `<button type="button" class="comment-del-btn" onclick="deleteComment('${esc(c.id)}')" title="${tr("Hapus komentar", "Delete comment")}">${tr("Hapus", "Delete")}</button>`
+            : isCurrentUserAdmin()
+              ? `<button type="button" class="comment-del-btn comment-del-admin" onclick="deleteComment('${esc(c.id)}', true)" title="${tr("Hapus komentar (Admin)", "Delete comment (Admin)")}">${tr("Hapus (Admin)", "Delete (Admin)")}</button>`
+              : ""
+        }
       </div>
       <div class="comment-body">${renderTextWithMentions(c.content)}</div>
       <div class="comment-item-foot">
@@ -6042,14 +6153,40 @@ async function submitComment(e, showcaseId) {
   }
 }
 
-async function deleteComment(commentId) {
+async function deleteComment(commentId, asAdmin = false) {
   const user = requireAuthOrPrompt();
   if (!user || !commentId) return;
+  const adminMode = Boolean(asAdmin && isCurrentUserAdmin());
+  const targetComment = SB_POST_COMMENTS.find((c) => String(c.id) === String(commentId)) || null;
+  if (adminMode && !window.confirm(tr("Hapus komentar ini sebagai Admin?", "Delete this comment as Admin?"))) {
+    return;
+  }
   try {
-    const { error } = await SB.from("post_comments").delete().eq("id", commentId).eq("user_id", user.id);
+    let query = SB.from("post_comments").delete().eq("id", commentId);
+    if (!adminMode) query = query.eq("user_id", user.id);
+    const { error } = await query;
     if (error) throw error;
+    if (adminMode && targetComment) {
+      await logAdminAudit({
+        action: "delete_comment",
+        targetUserId: targetComment.user_id || null,
+        targetType: "comment",
+        targetId: String(commentId),
+        reason: tr("Komentar dihapus oleh Admin", "Comment removed by Admin"),
+        meta: { content_preview: String(targetComment.content || "").slice(0, 120) },
+      });
+      if (targetComment.user_id && targetComment.user_id !== user.id) {
+        await pushNotification({
+          targetUserId: targetComment.user_id,
+          type: "admin_notice",
+          title: tr("Komentarmu dihapus oleh Admin credo*", "Your comment was removed by credo* Admin"),
+          body: String(targetComment.content || "").slice(0, 100),
+          refId: targetComment.showcase_id || "",
+        });
+      }
+    }
     await syncSupabaseData();
-    toast(tr("Komentar dihapus.", "Comment deleted."));
+    toast(adminMode ? tr("Komentar dihapus oleh Admin.", "Comment deleted by Admin.") : tr("Komentar dihapus.", "Comment deleted."));
     renderApp();
   } catch (err) {
     toast(err.message);
@@ -6582,13 +6719,34 @@ function renderProfile() {
             <span class="avatar-zoom-badge" aria-hidden="true">${icon("maximize")}</span>
           </button>
           <div class="profile-identity-text">
-            <h1 class="profile-name">${esc(u.name)}</h1>
+            <h1 class="profile-name">
+              ${esc(u.name)}
+              ${u.is_banned ? `<span class="admin-status-pill is-banned" style="margin-left:6px;vertical-align:middle;">${tr("DIBLOKIR", "BANNED")}</span>` : ""}
+            </h1>
             <div class="profile-sub">${esc(u.handle)}</div>
             ${titleSectionHtml}
           </div>
         </div>
         ${topActionButtons}
       </div>
+      ${
+        isOther && isCurrentUserAdmin() && targetId
+          ? `<div class="admin-inline-bar">
+               <div class="admin-inline-meta">
+                 <span class="admin-role-pill">ADMIN</span>
+                 <span>${u.is_banned ? tr(`Akun diblokir (${u.banned_reason || "tanpa alasan"})`, `Account suspended (${u.banned_reason || "no reason"})`) : tr("Status: Aktif", "Status: Active")} · ${u.warning_count || 0} ${tr("peringatan", "warnings")}</span>
+               </div>
+               <div class="admin-inline-actions">
+                 <button type="button" class="btn-ghost admin-btn-warn" onclick="openAdminWarnModal('${esc(targetId)}')">${icon("alertCircle")}<span>${tr("Peringatkan", "Warn")}</span></button>
+                 ${
+                   u.is_banned
+                     ? `<button type="button" class="btn-ghost admin-btn-safe" onclick="adminQuickUnbanUser('${esc(targetId)}')">${icon("check")}<span>${tr("Buka Blokir", "Unban")}</span></button>`
+                     : `<button type="button" class="btn-danger-solid" style="padding:6px 11px;font-size:12px;" onclick="openAdminBanModal('${esc(targetId)}')">${icon("ban")}<span>${tr("Blokir User", "Ban User")}</span></button>`
+                 }
+               </div>
+             </div>`
+          : ""
+      }
 
       <p class="profile-bio">${esc(u.bio || (isOther ? tr("Belum menuliskan bio.", "No bio yet.") : tr("Belum ada bio. Buka menu Profil → Edit Profile untuk menceritakan dirimu.", "No bio yet. Open Profile Menu → Edit Profile to tell your story.")))}</p>
 
@@ -7547,7 +7705,10 @@ function openSupabaseShowcaseDetail(showcaseId) {
         isOwner
           ? `<button class="info-chip" onclick="closeModal('portfolioModal');openEditShowcaseModal('${item.id}')">${icon("edit")}<span>Edit</span></button>
              <button class="info-chip" style="border-color:#EF4444;color:#EF4444;" onclick="closeModal('portfolioModal');openDeletePostModal('${item.id}', '${esc(item.title)}', 'showcase')">${icon("trash")}<span>${tr("Hapus", "Delete")}</span></button>`
-          : `<button class="info-chip" onclick="closeModal('portfolioModal');openReportModal('showcase', '${item.id}', '${esc(item.title)}')">${icon("flag")}<span>${tr("Laporkan", "Report")}</span></button>`
+          : isCurrentUserAdmin()
+            ? `<button class="info-chip" style="border-color:#EF4444;color:#EF4444;" onclick="closeModal('portfolioModal');openAdminDeletePostModal('${esc(item.id)}')">${icon("trash")}<span>${tr("Hapus (Admin)", "Delete (Admin)")}</span></button>
+               <button class="info-chip" style="border-color:#F59E0B;color:#F59E0B;" onclick="closeModal('portfolioModal');openAdminWarnModal('${esc(item.user_id || "")}', '${esc(item.id)}')">${icon("shield")}<span>${tr("Peringatkan Penulis", "Warn Author")}</span></button>`
+            : `<button class="info-chip" onclick="closeModal('portfolioModal');openReportModal('showcase', '${item.id}', '${esc(item.title)}')">${icon("flag")}<span>${tr("Laporkan", "Report")}</span></button>`
       }
     </div>
   `;
@@ -13963,8 +14124,8 @@ async function bootstrap() {
       }
     } else if (params.get("tab")) {
       const targetTab = String(params.get("tab") || "").trim().toLowerCase();
-      if (["home", "diary", "guilds", "missions", "profile", "guide"].includes(targetTab)) {
-        UI.tab = targetTab;
+      if (["home", "diary", "guilds", "missions", "profile", "guide", "admin"].includes(targetTab)) {
+        UI.tab = targetTab === "admin" && !isCurrentUserAdmin() ? "home" : targetTab;
         deepLinked = true;
       }
     }
@@ -14012,6 +14173,723 @@ async function bootstrap() {
 
   if (!isAuthLocked() && !deepLinked) {
     setTimeout(() => startCredoTour(false), 350);
+  }
+}
+
+/* ==================== ADMIN MODERATION SYSTEM (admin@credo.web.id) ==================== */
+function renderBannedAccountBanner() {
+  const reason = STATE?.user?.banned_reason || tr("Pelanggaran pedoman komunitas credo*.", "Violation of credo* community guidelines.");
+  return `
+    <div class="banned-account-banner" role="alert">
+      <div class="banned-account-head">
+        <span class="icon-wrap">${icon("ban")}</span>
+        <strong>${tr("Akun Kamu Sedang Diblokir oleh Admin", "Your Account Is Currently Suspended")}</strong>
+      </div>
+      <p class="banned-account-reason">${tr("Alasan", "Reason")}: ${esc(reason)}</p>
+      <div class="banned-account-actions">
+        <a class="btn-ghost" href="mailto:${CREDO_ADMIN_EMAIL}?subject=${encodeURIComponent("Banding Blokir Akun credo*")}" style="text-decoration:none;font-size:12.5px;padding:6px 11px;">${icon("mail")}<span>${tr("Ajukan Banding ke Admin", "Appeal to Admin")}</span></a>
+        <button type="button" class="btn-ghost" style="font-size:12.5px;padding:6px 11px;" onclick="handleSignOut()">${icon("logOut")}<span>${tr("Keluar", "Sign Out")}</span></button>
+      </div>
+    </div>
+  `;
+}
+
+function openBannedInfoModal() {
+  const reason = STATE?.user?.banned_reason || tr("Pelanggaran pedoman komunitas credo*.", "Violation of credo* community guidelines.");
+  const titleEl = document.getElementById("userWarningModalTitle");
+  const subEl = document.getElementById("userWarningModalSub");
+  const bodyEl = document.getElementById("userWarningModalBody");
+  if (!bodyEl) return;
+  if (titleEl) titleEl.textContent = tr("Akun Sedang Diblokir", "Account Suspended");
+  if (subEl) subEl.textContent = tr("Kamu tidak dapat membuat postingan, berkomentar, atau berinteraksi saat diblokir.", "You cannot post, comment, or interact while suspended.");
+  bodyEl.innerHTML = `
+    <div class="warning-modal-box is-final">
+      <span class="warning-severity-pill sev-final">${tr("AKUN DIBLOKIR", "SUSPENDED")}</span>
+      <p style="margin:10px 0 0;font-size:14px;line-height:1.55;">${esc(reason)}</p>
+    </div>
+    <p class="muted-sub" style="margin:10px 0 14px;font-size:12.5px;">
+      ${tr("Jika menurutmu ini sebuah kekeliruan, hubungi", "If you believe this is a mistake, contact")} <strong>${CREDO_ADMIN_EMAIL}</strong>.
+    </p>
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost" onclick="closeModal('userWarningModal')">${tr("Tutup", "Close")}</button>
+      <button type="button" class="btn-danger-solid" style="padding:9px 14px;" onclick="closeModal('userWarningModal');handleSignOut()">${tr("Keluar Akun", "Sign Out")}</button>
+    </div>
+  `;
+  openModal("userWarningModal");
+}
+
+function maybeShowUnreadWarningModal() {
+  if (!CURRENT_SESSION?.user || isCurrentUserAdmin()) return;
+  if (!Array.isArray(SB_USER_WARNINGS) || !SB_USER_WARNINGS.length) return;
+  const unread = SB_USER_WARNINGS.find((w) => !w.acknowledged_at && w.user_id === CURRENT_SESSION.user.id);
+  if (!unread) return;
+  if (UI.warningModalShownId === String(unread.id)) return;
+  const modal = document.getElementById("userWarningModal");
+  if (!modal || modal.classList.contains("open")) return;
+
+  UI.warningModalShownId = String(unread.id);
+  const sev = String(unread.severity || "warning").toLowerCase();
+  const sevLabel =
+    sev === "final"
+      ? tr("PERINGATAN TERAKHIR", "FINAL WARNING")
+      : sev === "info"
+        ? tr("PENGINGAT KOMUNITAS", "COMMUNITY REMINDER")
+        : tr("PERINGATAN RESMI", "OFFICIAL WARNING");
+
+  const titleEl = document.getElementById("userWarningModalTitle");
+  const subEl = document.getElementById("userWarningModalSub");
+  const bodyEl = document.getElementById("userWarningModalBody");
+  if (titleEl) titleEl.textContent = tr("Peringatan dari Admin credo*", "Warning from credo* Admin");
+  if (subEl) subEl.textContent = tr("Dikirim pada", "Issued") + " " + formatTimeAgo(unread.created_at);
+  if (bodyEl) {
+    bodyEl.innerHTML = `
+      <div class="warning-modal-box is-${esc(sev)}">
+        <span class="warning-severity-pill sev-${esc(sev)}">${esc(sevLabel)}</span>
+        <p style="margin:10px 0 0;font-size:14px;line-height:1.6;white-space:pre-line;">${esc(unread.reason || "")}</p>
+      </div>
+      <p class="muted-sub" style="margin:10px 0 14px;font-size:12.5px;">
+        ${tr("Pelanggaran berulang dapat mengakibatkan pemblokiran akun secara permanen.", "Repeated violations may result in account suspension.")}
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn-lime" id="btnAckWarning" onclick="acknowledgeUserWarning('${esc(unread.id)}')">${tr("Saya Mengerti & Akan Mematuhi", "I Understand & Will Comply")}</button>
+      </div>
+    `;
+  }
+  openModal("userWarningModal");
+}
+
+async function acknowledgeUserWarning(warningId) {
+  if (!SB || !CURRENT_SESSION?.user || !warningId) {
+    closeModal("userWarningModal");
+    return;
+  }
+  const btn = document.getElementById("btnAckWarning");
+  setButtonLoading(btn, true, tr("Menyimpan...", "Saving..."));
+  try {
+    const nowIso = new Date().toISOString();
+    const { error } = await SB.from("user_warnings")
+      .update({ acknowledged_at: nowIso })
+      .eq("id", warningId)
+      .eq("user_id", CURRENT_SESSION.user.id);
+    if (error) throw error;
+    const row = SB_USER_WARNINGS.find((w) => String(w.id) === String(warningId));
+    if (row) row.acknowledged_at = nowIso;
+    closeModal("userWarningModal");
+    toast(tr("Peringatan telah dikonfirmasi.", "Warning acknowledged."));
+  } catch (err) {
+    closeModal("userWarningModal");
+    toast(err.message || tr("Peringatan ditutup.", "Warning dismissed."));
+  }
+}
+
+async function logAdminAudit({ action, targetUserId = null, targetType = "", targetId = "", reason = "", meta = {} }) {
+  if (!SB || !isCurrentUserAdmin()) return;
+  try {
+    await SB.from("admin_audit_logs").insert({
+      admin_id: CURRENT_SESSION.user.id,
+      action,
+      target_user_id: targetUserId || null,
+      target_type: targetType,
+      target_id: String(targetId || ""),
+      reason: String(reason || "").trim(),
+      meta: meta || {},
+    });
+  } catch (_) {}
+}
+
+function setAdminSubTab(subTab) {
+  UI.adminTab = subTab;
+  renderApp();
+}
+
+function setAdminReportFilter(filter) {
+  UI.adminReportFilter = filter;
+  renderApp();
+}
+
+function setAdminUserFilter(filter) {
+  UI.adminUserFilter = filter;
+  renderApp();
+}
+
+function updateAdminSearchInput(field, el) {
+  const pos = el?.selectionStart ?? (el?.value || "").length;
+  const inputId = el?.id || "";
+  UI[field] = el?.value || "";
+  renderApp();
+  if (inputId) {
+    const next = document.getElementById(inputId);
+    if (next) {
+      next.focus();
+      try {
+        next.setSelectionRange(pos, pos);
+      } catch (_) {}
+    }
+  }
+}
+
+async function refreshAdminPanelData() {
+  if (!isCurrentUserAdmin()) return;
+  toast(tr("Menyegarkan data moderasi...", "Refreshing moderation data..."));
+  await syncSupabaseData();
+  renderApp();
+}
+
+function renderAdminPanel() {
+  if (!isCurrentUserAdmin()) {
+    return `<section class="card" style="padding:24px;text-align:center;"><p>${tr("Akses khusus admin.", "Admin access only.")}</p></section>`;
+  }
+
+  const totalUsers = SB_PROFILES.length;
+  const totalPosts = SB_SHOWCASES.length;
+  const openReports = SB_ADMIN_REPORTS.filter((r) => (r.status || "open") === "open").length;
+  const bannedUsers = SB_PROFILES.filter((p) => Boolean(p.is_banned)).length;
+  const totalWarnings = SB_USER_WARNINGS.length;
+  const profMap = new Map(SB_PROFILES.map((p) => [p.id, p]));
+  const scMap = new Map(SB_SHOWCASES.map((s) => [s.id, s]));
+
+  const migrationWarnHtml = !SB_ADMIN_MODERATION_READY
+    ? `<div class="banned-account-banner" style="border-color:rgba(245,158,11,0.5);background:rgba(245,158,11,0.1);">
+         <div class="banned-account-head" style="color:#F59E0B;">
+           <span class="icon-wrap">${icon("alertCircle")}</span>
+           <strong>${tr("Migrasi SQL Admin Belum Dijalankan di Supabase", "Admin SQL Migration Not Yet Run in Supabase")}</strong>
+         </div>
+         <p class="banned-account-reason">${tr("Jalankan file database/admin_moderation.sql di Supabase SQL Editor agar fitur Hapus Admin, Blokir User, Peringatan Resmi, dan Audit Log aktif penuh dengan RLS.", "Run database/admin_moderation.sql in Supabase SQL Editor to enable Admin Delete, User Ban, Official Warnings, and Audit Logs.")}</p>
+       </div>`
+    : "";
+
+  let tabBodyHtml = "";
+
+  if (UI.adminTab === "reports") {
+    const filteredReports = SB_ADMIN_REPORTS.filter((r) => {
+      const st = r.status || "open";
+      if (UI.adminReportFilter === "open") return st === "open";
+      if (UI.adminReportFilter === "closed") return st !== "open";
+      return true;
+    });
+
+    tabBodyHtml = `
+      <div class="filter-row" style="margin-bottom:12px;">
+        <button type="button" class="filter-pill ${UI.adminReportFilter === "open" ? "active" : ""}" onclick="setAdminReportFilter('open')">${tr("Terbuka", "Open")} (${openReports})</button>
+        <button type="button" class="filter-pill ${UI.adminReportFilter === "closed" ? "active" : ""}" onclick="setAdminReportFilter('closed')">${tr("Selesai / Diabaikan", "Closed")} (${SB_ADMIN_REPORTS.length - openReports})</button>
+        <button type="button" class="filter-pill ${UI.adminReportFilter === "all" ? "active" : ""}" onclick="setAdminReportFilter('all')">${tr("Semua", "All")} (${SB_ADMIN_REPORTS.length})</button>
+      </div>
+      ${
+        filteredReports.length
+          ? `<div class="admin-list">
+              ${filteredReports
+                .map((r) => {
+                  const st = r.status || "open";
+                  const targetPost = scMap.get(r.target_id) || null;
+                  const targetAuthor = targetPost ? profMap.get(targetPost.user_id) || null : null;
+                  const reporterName = r.reporter?.display_name || r.reporter?.username || tr("Pengguna", "User");
+                  return `
+                    <article class="card admin-item-card">
+                      <div class="admin-item-head">
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                          <span class="admin-status-pill is-${esc(st)}">${esc(st.toUpperCase())}</span>
+                          <span class="mono-tag">${esc(r.target_type || "showcase")}</span>
+                          <span class="post-time">${esc(formatTimeAgo(r.created_at))}</span>
+                        </div>
+                        <span class="post-time">${tr("Pelapor", "Reporter")}: <strong>${esc(reporterName)}</strong></span>
+                      </div>
+                      <div class="admin-item-reason"><strong>${tr("Alasan", "Reason")}:</strong> ${esc(r.reason || "-")}</div>
+                      ${
+                        targetPost
+                          ? `<div class="admin-post-preview">
+                               <div style="font-weight:700;font-size:13.5px;">${esc(targetPost.title || tr("Tanpa judul", "Untitled"))}</div>
+                               <div class="post-time" style="margin:2px 0 4px;">${tr("Penulis", "Author")}: ${esc(targetAuthor?.display_name || "-")} (@${esc((targetAuthor?.username || "").replace(/^@/, ""))})</div>
+                               <div class="muted-sub" style="font-size:12.5px;">${esc(String(targetPost.story || "").slice(0, 180))}${String(targetPost.story || "").length > 180 ? "…" : ""}</div>
+                             </div>`
+                          : `<div class="muted-sub" style="font-size:12.5px;margin:6px 0;">${tr("Konten target sudah dihapus atau tidak ditemukan (ID:", "Target content already removed or not found (ID:")} ${esc(r.target_id)})</div>`
+                      }
+                      <div class="admin-item-actions">
+                        ${targetPost ? `<button type="button" class="btn-ghost" onclick="openSinglePostView('${esc(targetPost.id)}')">${icon("eye")}<span>${tr("Lihat Post", "View Post")}</span></button>` : ""}
+                        ${targetPost ? `<button type="button" class="btn-danger-solid" style="padding:6px 11px;font-size:12px;" onclick="openAdminDeletePostModal('${esc(targetPost.id)}', '${esc(r.id)}')">${icon("trash")}<span>${tr("Hapus Post", "Delete Post")}</span></button>` : ""}
+                        ${targetAuthor ? `<button type="button" class="btn-ghost admin-btn-warn" onclick="openAdminWarnModal('${esc(targetAuthor.id)}', '${esc(targetPost?.id || "")}', '${esc(r.id)}')">${icon("alertCircle")}<span>${tr("Peringatkan", "Warn")}</span></button>` : ""}
+                        ${targetAuthor && !targetAuthor.is_banned ? `<button type="button" class="btn-ghost admin-btn-danger" onclick="openAdminBanModal('${esc(targetAuthor.id)}', '${esc(r.id)}')">${icon("ban")}<span>${tr("Blokir User", "Ban User")}</span></button>` : ""}
+                        ${
+                          st === "open"
+                            ? `<button type="button" class="btn-ghost admin-btn-safe" onclick="adminUpdateReportStatus('${esc(r.id)}', 'resolved')">${icon("check")}<span>${tr("Selesai", "Resolve")}</span></button>
+                               <button type="button" class="btn-ghost" onclick="adminUpdateReportStatus('${esc(r.id)}', 'dismissed')">${icon("x")}<span>${tr("Abaikan", "Dismiss")}</span></button>`
+                            : `<button type="button" class="btn-ghost" onclick="adminUpdateReportStatus('${esc(r.id)}', 'open')">${tr("Buka Lagi", "Reopen")}</button>`
+                        }
+                      </div>
+                    </article>
+                  `;
+                })
+                .join("")}
+            </div>`
+          : `<div class="card" style="padding:26px;text-align:center;"><p class="muted-sub">${tr("Tidak ada laporan pada filter ini. Ruang credo* aman!", "No reports in this filter. credo* is clean!")}</p></div>`
+      }
+    `;
+  } else if (UI.adminTab === "users") {
+    const q = String(UI.adminUserQuery || "").trim().toLowerCase();
+    const filteredUsers = SB_PROFILES.filter((p) => {
+      if (UI.adminUserFilter === "banned" && !p.is_banned) return false;
+      if (UI.adminUserFilter === "warned" && Number(p.warning_count || 0) <= 0) return false;
+      if (!q) return true;
+      return (
+        String(p.display_name || "").toLowerCase().includes(q) ||
+        String(p.username || "").toLowerCase().includes(q) ||
+        String(p.id || "").toLowerCase().includes(q)
+      );
+    });
+
+    tabBodyHtml = `
+      <div class="admin-search-row">
+        <input type="text" id="adminUserSearchInput" class="admin-search-input" value="${esc(UI.adminUserQuery)}" placeholder="${tr("Cari nama atau @username...", "Search name or @username...")}" oninput="updateAdminSearchInput('adminUserQuery', this)" />
+        <div class="filter-row" style="margin:0;">
+          <button type="button" class="filter-pill ${UI.adminUserFilter === "all" ? "active" : ""}" onclick="setAdminUserFilter('all')">${tr("Semua", "All")} (${totalUsers})</button>
+          <button type="button" class="filter-pill ${UI.adminUserFilter === "banned" ? "active" : ""}" onclick="setAdminUserFilter('banned')">${tr("Diblokir", "Banned")} (${bannedUsers})</button>
+          <button type="button" class="filter-pill ${UI.adminUserFilter === "warned" ? "active" : ""}" onclick="setAdminUserFilter('warned')">${tr("Diperingatkan", "Warned")}</button>
+        </div>
+      </div>
+      <div class="admin-list">
+        ${filteredUsers
+          .map((p) => {
+            const isMe = p.id === CURRENT_SESSION?.user?.id;
+            const postCnt = SB_SHOWCASES.filter((s) => s.user_id === p.id).length;
+            const warnCnt = Number(p.warning_count || 0);
+            return `
+              <article class="card admin-item-card">
+                <div class="admin-user-row">
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0;cursor:pointer;" onclick="visitUserProfile('${esc(p.id)}')">
+                    ${renderAvatar(initialsOf(p.display_name || p.username), p.streak_count || 1, "avatar-sm", p.avatar_url || "")}
+                    <div style="min-width:0;">
+                      <div style="font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <span>${esc(p.display_name || p.username || "User")}</span>
+                        ${isMe ? `<span class="admin-role-pill">ADMIN</span>` : ""}
+                        ${p.is_banned ? `<span class="admin-status-pill is-banned">${tr("DIBLOKIR", "BANNED")}</span>` : `<span class="admin-status-pill is-active">${tr("AKTIF", "ACTIVE")}</span>`}
+                        ${warnCnt > 0 ? `<span class="admin-status-pill is-warn">${warnCnt} ${tr("peringatan", "warnings")}</span>` : ""}
+                      </div>
+                      <div class="post-time">@${esc((p.username || "").replace(/^@/, ""))} · ${postCnt} ${tr("post", "posts")} · ${Number(p.xp || 0)} XP</div>
+                      ${p.is_banned && p.banned_reason ? `<div class="muted-sub" style="font-size:12px;color:#F87171;margin-top:3px;">${tr("Alasan blokir", "Ban reason")}: ${esc(p.banned_reason)}</div>` : ""}
+                    </div>
+                  </div>
+                  <div class="admin-item-actions" style="margin-top:0;">
+                    <button type="button" class="btn-ghost" onclick="visitUserProfile('${esc(p.id)}')">${icon("user")}<span>${tr("Profil", "Profile")}</span></button>
+                    ${
+                      !isMe
+                        ? `<button type="button" class="btn-ghost admin-btn-warn" onclick="openAdminWarnModal('${esc(p.id)}')">${icon("alertCircle")}<span>${tr("Peringatkan", "Warn")}</span></button>
+                           ${
+                             p.is_banned
+                               ? `<button type="button" class="btn-ghost admin-btn-safe" onclick="adminQuickUnbanUser('${esc(p.id)}')">${icon("check")}<span>${tr("Buka Blokir", "Unban")}</span></button>`
+                               : `<button type="button" class="btn-danger-solid" style="padding:6px 11px;font-size:12px;" onclick="openAdminBanModal('${esc(p.id)}')">${icon("ban")}<span>${tr("Blokir", "Ban")}</span></button>`
+                           }`
+                        : ""
+                    }
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join("")}
+      </div>
+    `;
+  } else if (UI.adminTab === "posts") {
+    const q = String(UI.adminPostQuery || "").trim().toLowerCase();
+    const filteredPosts = SB_SHOWCASES.filter((s) => {
+      if (!q) return true;
+      const author = profMap.get(s.user_id);
+      return (
+        String(s.title || "").toLowerCase().includes(q) ||
+        String(s.story || "").toLowerCase().includes(q) ||
+        String(s.category || "").toLowerCase().includes(q) ||
+        String(author?.display_name || "").toLowerCase().includes(q) ||
+        String(author?.username || "").toLowerCase().includes(q)
+      );
+    }).slice(0, 60);
+
+    tabBodyHtml = `
+      <div class="admin-search-row">
+        <input type="text" id="adminPostSearchInput" class="admin-search-input" value="${esc(UI.adminPostQuery)}" placeholder="${tr("Cari judul, isi postingan, kategori, atau penulis...", "Search title, post body, category, or author...")}" oninput="updateAdminSearchInput('adminPostQuery', this)" />
+      </div>
+      <div class="admin-list">
+        ${filteredPosts
+          .map((s) => {
+            const author = profMap.get(s.user_id);
+            return `
+              <article class="card admin-item-card">
+                <div class="admin-item-head">
+                  <div style="font-weight:700;font-size:14px;">${esc(s.title || tr("Update Harian", "Daily Update"))}</div>
+                  <span class="post-time">${esc(formatTimeAgo(s.created_at))}</span>
+                </div>
+                <div class="post-time" style="margin:2px 0 6px;">
+                  ${esc(author?.display_name || "User")} (@${esc((author?.username || "").replace(/^@/, ""))}) · <span class="mono-tag">${esc(s.category || "-")}</span>
+                </div>
+                <div class="muted-sub" style="font-size:13px;line-height:1.5;">${esc(String(s.story || "").slice(0, 200))}${String(s.story || "").length > 200 ? "…" : ""}</div>
+                <div class="admin-item-actions">
+                  <button type="button" class="btn-ghost" onclick="openSinglePostView('${esc(s.id)}')">${icon("eye")}<span>${tr("Buka", "Open")}</span></button>
+                  <button type="button" class="btn-danger-solid" style="padding:6px 11px;font-size:12px;" onclick="openAdminDeletePostModal('${esc(s.id)}')">${icon("trash")}<span>${tr("Hapus Permanen", "Delete")}</span></button>
+                  ${author && author.id !== CURRENT_SESSION?.user?.id ? `<button type="button" class="btn-ghost admin-btn-warn" onclick="openAdminWarnModal('${esc(author.id)}', '${esc(s.id)}')">${icon("alertCircle")}<span>${tr("Peringatkan Penulis", "Warn Author")}</span></button>` : ""}
+                </div>
+              </article>
+            `;
+          })
+          .join("")}
+      </div>
+    `;
+  } else {
+    tabBodyHtml = SB_ADMIN_AUDIT_LOGS.length
+      ? `<div class="admin-list">
+          ${SB_ADMIN_AUDIT_LOGS.map((log) => {
+            const targetName = log.target_profile?.display_name || log.target_profile?.username || log.target_id || "-";
+            return `
+              <article class="card admin-item-card">
+                <div class="admin-item-head">
+                  <span class="admin-status-pill is-audit">${esc(String(log.action || "").toUpperCase())}</span>
+                  <span class="post-time">${esc(formatTimeAgo(log.created_at))}</span>
+                </div>
+                <div style="font-size:13px;margin-top:6px;">
+                  <strong>${tr("Target", "Target")}:</strong> ${esc(targetName)} ${log.target_type ? `<span class="mono-tag">${esc(log.target_type)}</span>` : ""}
+                </div>
+                ${log.reason ? `<div class="muted-sub" style="font-size:12.5px;margin-top:4px;">${tr("Alasan", "Reason")}: ${esc(log.reason)}</div>` : ""}
+              </article>
+            `;
+          }).join("")}
+        </div>`
+      : `<div class="card" style="padding:26px;text-align:center;"><p class="muted-sub">${tr("Belum ada catatan tindakan moderasi.", "No moderation actions recorded yet.")}</p></div>`;
+  }
+
+  return `
+    <section class="admin-panel">
+      ${migrationWarnHtml}
+      <div class="card admin-hero">
+        <div class="admin-hero-top">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+              <span class="admin-role-pill">ADMIN PANEL</span>
+              <span class="post-time">${esc(CREDO_ADMIN_EMAIL)}</span>
+            </div>
+            <h2 style="margin:0;font-size:21px;">${tr("Pusat Moderasi credo*", "credo* Moderation Center")}</h2>
+            <p class="muted-sub" style="margin:4px 0 0;">${tr("Kelola laporan, hapus konten melanggar, kirim peringatan resmi, dan blokir akun bermasalah.", "Manage reports, remove violating content, send official warnings, and suspend accounts.")}</p>
+          </div>
+          <button type="button" class="btn-ghost" onclick="refreshAdminPanelData()">${icon("repeat")}<span>${tr("Refresh", "Refresh")}</span></button>
+        </div>
+
+        <div class="admin-kpi-grid">
+          <div class="admin-kpi-card">
+            <span class="admin-kpi-val">${openReports}</span>
+            <span class="admin-kpi-lbl">${tr("Laporan Terbuka", "Open Reports")}</span>
+          </div>
+          <div class="admin-kpi-card">
+            <span class="admin-kpi-val">${totalUsers}</span>
+            <span class="admin-kpi-lbl">${tr("Total User", "Total Users")}</span>
+          </div>
+          <div class="admin-kpi-card">
+            <span class="admin-kpi-val">${totalPosts}</span>
+            <span class="admin-kpi-lbl">${tr("Total Post", "Total Posts")}</span>
+          </div>
+          <div class="admin-kpi-card">
+            <span class="admin-kpi-val" style="color:${bannedUsers > 0 ? "#F87171" : "inherit"};">${bannedUsers}</span>
+            <span class="admin-kpi-lbl">${tr("Akun Diblokir", "Banned Users")}</span>
+          </div>
+          <div class="admin-kpi-card">
+            <span class="admin-kpi-val" style="color:${totalWarnings > 0 ? "#F59E0B" : "inherit"};">${totalWarnings}</span>
+            <span class="admin-kpi-lbl">${tr("Peringatan", "Warnings")}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-tabs" role="tablist">
+        <button type="button" class="profile-tab-btn ${UI.adminTab === "reports" ? "active" : ""}" onclick="setAdminSubTab('reports')">${tr("Laporan", "Reports")}${openReports ? ` (${openReports})` : ""}</button>
+        <button type="button" class="profile-tab-btn ${UI.adminTab === "users" ? "active" : ""}" onclick="setAdminSubTab('users')">${tr("Pengguna", "Users")}</button>
+        <button type="button" class="profile-tab-btn ${UI.adminTab === "posts" ? "active" : ""}" onclick="setAdminSubTab('posts')">${tr("Postingan", "Posts")}</button>
+        <button type="button" class="profile-tab-btn ${UI.adminTab === "audit" ? "active" : ""}" onclick="setAdminSubTab('audit')">${tr("Audit Log", "Audit Log")}</button>
+      </div>
+
+      ${tabBodyHtml}
+    </section>
+  `;
+}
+
+function openAdminDeletePostModal(showcaseId, reportId = "") {
+  if (!isCurrentUserAdmin()) return;
+  const item = SB_SHOWCASES.find((s) => String(s.id) === String(showcaseId));
+  if (!item) {
+    toast(tr("Postingan tidak ditemukan.", "Post not found."));
+    return;
+  }
+  const author = SB_PROFILES.find((p) => p.id === item.user_id);
+  document.getElementById("adminActionModalTitle").textContent = tr("Hapus Postingan (Admin)", "Delete Post (Admin)");
+  document.getElementById("adminActionModalSub").textContent = tr("Postingan akan dihapus permanen dan pemilik akan menerima pemberitahuan.", "Post will be permanently deleted and the author will be notified.");
+  document.getElementById("adminActionModalBody").innerHTML = `
+    <div class="admin-post-preview" style="margin-bottom:12px;">
+      <div style="font-weight:700;font-size:13.5px;">${esc(item.title || tr("Update Harian", "Daily Update"))}</div>
+      <div class="post-time">${tr("Penulis", "Author")}: ${esc(author?.display_name || "-")} (@${esc((author?.username || "").replace(/^@/, ""))})</div>
+    </div>
+    <form class="modal-form" onsubmit="submitAdminDeletePost(event, '${esc(showcaseId)}', '${esc(reportId)}')">
+      <div class="field">
+        <label for="adminDeleteReason">${tr("Alasan Penghapusan", "Removal Reason")}</label>
+        <textarea id="adminDeleteReason" rows="3" required placeholder="${tr("Contoh: Konten spam / promosi tidak relevan / melanggar pedoman komunitas.", "Example: Spam / off-topic promotion / guideline violation.")}"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" onclick="closeModal('adminActionModal')">${tr("Batal", "Cancel")}</button>
+        <button type="submit" class="btn-danger-solid" style="padding:9px 15px;">${tr("Hapus Permanen", "Delete Permanently")}</button>
+      </div>
+    </form>
+  `;
+  openModal("adminActionModal");
+}
+
+async function submitAdminDeletePost(e, showcaseId, reportId = "") {
+  e.preventDefault();
+  if (!isCurrentUserAdmin() || !SB) return;
+  const reason = (document.getElementById("adminDeleteReason")?.value || "").trim();
+  if (!reason) return;
+  const item = SB_SHOWCASES.find((s) => String(s.id) === String(showcaseId)) || null;
+  const btn = e.target?.querySelector?.('button[type="submit"]');
+  setButtonLoading(btn, true, tr("Menghapus...", "Deleting..."));
+  startGlobalLoading();
+  try {
+    const { error } = await SB.from("showcases").delete().eq("id", showcaseId);
+    if (error) throw error;
+
+    await logAdminAudit({
+      action: "delete_post",
+      targetUserId: item?.user_id || null,
+      targetType: "showcase",
+      targetId: showcaseId,
+      reason,
+      meta: { title: item?.title || "" },
+    });
+
+    if (item?.user_id && item.user_id !== CURRENT_SESSION.user.id) {
+      await pushNotification({
+        targetUserId: item.user_id,
+        type: "admin_notice",
+        title: tr(`Postingan "${item.title || "tanpa judul"}" dihapus oleh Admin`, `Post "${item.title || "untitled"}" was removed by Admin`),
+        body: `${tr("Alasan", "Reason")}: ${reason}`,
+        refId: "",
+      });
+    }
+
+    if (reportId) {
+      await SB.from("reports")
+        .update({ status: "resolved", admin_note: `Post dihapus: ${reason}`, resolved_at: new Date().toISOString(), resolved_by: CURRENT_SESSION.user.id })
+        .eq("id", reportId);
+    }
+
+    closeModal("adminActionModal");
+    if (UI.tab === "post" && String(UI.viewingPostId) === String(showcaseId)) {
+      UI.tab = "home";
+      UI.viewingPostId = null;
+    }
+    await syncSupabaseData();
+    toast(tr("Postingan berhasil dihapus oleh Admin.", "Post deleted by Admin."));
+    renderApp();
+  } catch (err) {
+    setButtonLoading(btn, false);
+    toast(err.message || tr("Gagal menghapus postingan. Pastikan admin_moderation.sql sudah dijalankan di Supabase.", "Failed to delete post. Ensure admin_moderation.sql is applied in Supabase."));
+  } finally {
+    stopGlobalLoading();
+  }
+}
+
+function openAdminWarnModal(targetUserId, relatedPostId = "", reportId = "") {
+  if (!isCurrentUserAdmin()) return;
+  const target = SB_PROFILES.find((p) => p.id === targetUserId);
+  if (!target) {
+    toast(tr("Pengguna tidak ditemukan.", "User not found."));
+    return;
+  }
+  document.getElementById("adminActionModalTitle").textContent = tr("Kirim Peringatan Resmi", "Send Official Warning");
+  document.getElementById("adminActionModalSub").textContent = `${target.display_name || target.username} (@${(target.username || "").replace(/^@/, "")}) · ${target.warning_count || 0} ${tr("peringatan sebelumnya", "prior warnings")}`;
+  document.getElementById("adminActionModalBody").innerHTML = `
+    <form class="modal-form" onsubmit="submitAdminWarning(event, '${esc(targetUserId)}', '${esc(relatedPostId)}', '${esc(reportId)}')">
+      <div class="field">
+        <label for="adminWarnSeverity">${tr("Tingkat Peringatan", "Warning Level")}</label>
+        <select id="adminWarnSeverity">
+          <option value="info">${tr("Pengingat Ringan (Info)", "Gentle Reminder (Info)")}</option>
+          <option value="warning" selected>${tr("Peringatan Resmi (Warning)", "Official Warning")}</option>
+          <option value="final">${tr("Peringatan Terakhir Sebelum Blokir (Final)", "Final Warning Before Ban")}</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="adminWarnReason">${tr("Pesan / Alasan Peringatan", "Warning Message / Reason")}</label>
+        <textarea id="adminWarnReason" rows="3" required placeholder="${tr("Jelaskan pelanggaran yang dilakukan dan apa yang harus diperbaiki user...", "Explain the violation and what the user needs to fix...")}"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" onclick="closeModal('adminActionModal')">${tr("Batal", "Cancel")}</button>
+        <button type="submit" class="btn-lime">${tr("Kirim Peringatan", "Send Warning")}</button>
+      </div>
+    </form>
+  `;
+  openModal("adminActionModal");
+}
+
+async function submitAdminWarning(e, targetUserId, relatedPostId = "", reportId = "") {
+  e.preventDefault();
+  if (!isCurrentUserAdmin() || !SB) return;
+  const severity = document.getElementById("adminWarnSeverity")?.value || "warning";
+  const reason = (document.getElementById("adminWarnReason")?.value || "").trim();
+  if (!reason) return;
+  const target = SB_PROFILES.find((p) => p.id === targetUserId);
+  const btn = e.target?.querySelector?.('button[type="submit"]');
+  setButtonLoading(btn, true, tr("Mengirim...", "Sending..."));
+  startGlobalLoading();
+  try {
+    const { error } = await SB.from("user_warnings").insert({
+      user_id: targetUserId,
+      admin_id: CURRENT_SESSION.user.id,
+      severity,
+      reason,
+      related_post_id: relatedPostId || "",
+    });
+    if (error) throw error;
+
+    const nextWarnCount = Math.max(0, Number(target?.warning_count || 0)) + 1;
+    await SB.from("profiles").update({ warning_count: nextWarnCount }).eq("id", targetUserId);
+
+    const sevTitle =
+      severity === "final"
+        ? tr("Peringatan Terakhir dari Admin credo*", "Final Warning from credo* Admin")
+        : severity === "info"
+          ? tr("Pengingat dari Admin credo*", "Reminder from credo* Admin")
+          : tr("Peringatan Resmi dari Admin credo*", "Official Warning from credo* Admin");
+
+    await pushNotification({
+      targetUserId,
+      type: "admin_warning",
+      title: sevTitle,
+      body: reason.slice(0, 180),
+      refId: relatedPostId || "",
+    });
+
+    await logAdminAudit({
+      action: "warn_user",
+      targetUserId,
+      targetType: "profile",
+      targetId: targetUserId,
+      reason,
+      meta: { severity, related_post_id: relatedPostId || "" },
+    });
+
+    if (reportId) {
+      await SB.from("reports")
+        .update({ status: "resolved", admin_note: `Peringatan (${severity}): ${reason}`, resolved_at: new Date().toISOString(), resolved_by: CURRENT_SESSION.user.id })
+        .eq("id", reportId);
+    }
+
+    closeModal("adminActionModal");
+    await syncSupabaseData();
+    toast(tr("Peringatan resmi berhasil dikirim ke pengguna!", "Official warning sent to user!"));
+    renderApp();
+  } catch (err) {
+    setButtonLoading(btn, false);
+    toast(err.message || tr("Gagal mengirim peringatan. Pastikan admin_moderation.sql sudah dijalankan di Supabase.", "Failed to send warning. Ensure admin_moderation.sql is applied."));
+  } finally {
+    stopGlobalLoading();
+  }
+}
+
+function openAdminBanModal(targetUserId, reportId = "") {
+  if (!isCurrentUserAdmin()) return;
+  const target = SB_PROFILES.find((p) => p.id === targetUserId);
+  if (!target) {
+    toast(tr("Pengguna tidak ditemukan.", "User not found."));
+    return;
+  }
+  document.getElementById("adminActionModalTitle").textContent = tr("Blokir Akun Pengguna", "Suspend User Account");
+  document.getElementById("adminActionModalSub").textContent = `${target.display_name || target.username} (@${(target.username || "").replace(/^@/, "")}) tidak akan bisa posting, komentar, atau berinteraksi.`;
+  document.getElementById("adminActionModalBody").innerHTML = `
+    <form class="modal-form" onsubmit="submitAdminBanToggle(event, '${esc(targetUserId)}', true, '${esc(reportId)}')">
+      <div class="field">
+        <label for="adminBanReason">${tr("Alasan Pemblokiran", "Suspension Reason")}</label>
+        <textarea id="adminBanReason" rows="3" required placeholder="${tr("Contoh: Spam berulang setelah peringatan terakhir / pelecehan / akun palsu.", "Example: Repeated spam after final warning / harassment / impersonation.")}"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" onclick="closeModal('adminActionModal')">${tr("Batal", "Cancel")}</button>
+        <button type="submit" class="btn-danger-solid" style="padding:9px 15px;">${tr("Konfirmasi Blokir", "Confirm Ban")}</button>
+      </div>
+    </form>
+  `;
+  openModal("adminActionModal");
+}
+
+async function submitAdminBanToggle(e, targetUserId, shouldBan, reportId = "") {
+  if (e) e.preventDefault();
+  if (!isCurrentUserAdmin() || !SB) return;
+  const reason = shouldBan
+    ? (document.getElementById("adminBanReason")?.value || "").trim()
+    : tr("Pemblokiran dicabut oleh Admin.", "Suspension lifted by Admin.");
+  if (shouldBan && !reason) return;
+  const btn = e?.target?.querySelector?.('button[type="submit"]');
+  if (btn) setButtonLoading(btn, true, tr("Memproses...", "Processing..."));
+  startGlobalLoading();
+  try {
+    const payload = shouldBan
+      ? { is_banned: true, banned_reason: reason, banned_at: new Date().toISOString() }
+      : { is_banned: false, banned_reason: "", banned_at: null };
+    const { error } = await SB.from("profiles").update(payload).eq("id", targetUserId);
+    if (error) throw error;
+
+    await pushNotification({
+      targetUserId,
+      type: shouldBan ? "admin_warning" : "admin_notice",
+      title: shouldBan
+        ? tr("Akun kamu telah diblokir oleh Admin credo*", "Your account has been suspended by credo* Admin")
+        : tr("Pemblokiran akunmu telah dibuka oleh Admin credo*", "Your account suspension has been lifted by credo* Admin"),
+      body: reason.slice(0, 180),
+      refId: "",
+    });
+
+    await logAdminAudit({
+      action: shouldBan ? "ban_user" : "unban_user",
+      targetUserId,
+      targetType: "profile",
+      targetId: targetUserId,
+      reason,
+    });
+
+    if (reportId && shouldBan) {
+      await SB.from("reports")
+        .update({ status: "resolved", admin_note: `User diblokir: ${reason}`, resolved_at: new Date().toISOString(), resolved_by: CURRENT_SESSION.user.id })
+        .eq("id", reportId);
+    }
+
+    closeModal("adminActionModal");
+    await syncSupabaseData();
+    toast(shouldBan ? tr("Akun pengguna berhasil diblokir.", "User account suspended.") : tr("Pemblokiran akun berhasil dibuka.", "User account unbanned."));
+    renderApp();
+  } catch (err) {
+    if (btn) setButtonLoading(btn, false);
+    toast(err.message || tr("Gagal memperbarui status blokir. Pastikan admin_moderation.sql sudah dijalankan.", "Failed to update ban status. Ensure admin_moderation.sql is applied."));
+  } finally {
+    stopGlobalLoading();
+  }
+}
+
+async function adminQuickUnbanUser(targetUserId) {
+  if (!isCurrentUserAdmin()) return;
+  if (!window.confirm(tr("Buka blokir akun pengguna ini?", "Unban this user account?"))) return;
+  await submitAdminBanToggle(null, targetUserId, false, "");
+}
+
+async function adminUpdateReportStatus(reportId, nextStatus) {
+  if (!isCurrentUserAdmin() || !SB || !reportId) return;
+  startGlobalLoading();
+  try {
+    const payload =
+      nextStatus === "open"
+        ? { status: "open", resolved_at: null, resolved_by: null }
+        : { status: nextStatus, resolved_at: new Date().toISOString(), resolved_by: CURRENT_SESSION.user.id };
+    const { error } = await SB.from("reports").update(payload).eq("id", reportId);
+    if (error) throw error;
+    await logAdminAudit({
+      action: nextStatus === "dismissed" ? "dismiss_report" : "resolve_report",
+      targetType: "report",
+      targetId: reportId,
+      reason: `Status laporan diubah ke ${nextStatus}`,
+    });
+    await syncSupabaseData();
+    toast(tr("Status laporan diperbarui.", "Report status updated."));
+    renderApp();
+  } catch (err) {
+    toast(err.message || tr("Gagal memperbarui status laporan.", "Failed to update report status."));
+  } finally {
+    stopGlobalLoading();
   }
 }
 
