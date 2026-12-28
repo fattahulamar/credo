@@ -365,6 +365,32 @@ if (in_array($ext, $imageExts, true)) {
         echo json_encode(['ok' => false, 'error' => 'File gambar tidak valid.']);
         exit;
     }
+    // Server-side NSFW Vision Guard before writing image to disk
+    if (in_array($detectedMime, ['image/jpeg', 'image/png', 'image/webp'], true) && is_readable(__DIR__ . '/moderate.php')) {
+        if (!defined('CREDO_MODERATE_LIB_ONLY')) {
+            define('CREDO_MODERATE_LIB_ONLY', true);
+        }
+        require_once __DIR__ . '/moderate.php';
+        $imgBytes = @file_get_contents($tmpPath);
+        if (is_string($imgBytes) && $imgBytes !== '' && strlen($imgBytes) <= 5 * 1024 * 1024) {
+            $modRes = credo_moderate_content(
+                $env,
+                '',
+                [['mime_type' => $detectedMime, 'data' => base64_encode($imgBytes)]],
+                'upload_' . $folder
+            );
+            if (($modRes['action'] ?? 'allow') === 'block') {
+                http_response_code(422);
+                echo json_encode([
+                    'ok' => false,
+                    'blocked' => true,
+                    'category' => $modRes['category'] ?? 'nsfw_visual',
+                    'error' => $modRes['reason'] ?: 'Gambar terdeteksi melanggar pedoman komunitas (NSFW/kekerasan) dan tidak dapat diunggah.',
+                ], JSON_UNESCAPED_UNICODE);
+                exit;
+            }
+        }
+    }
 } elseif ($ext === 'pdf') {
     if ($detectedMime !== 'application/pdf') {
         http_response_code(400);

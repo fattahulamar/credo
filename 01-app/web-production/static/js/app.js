@@ -2030,11 +2030,185 @@ function getUploadEndpoint() {
   return document.getElementById("credo-env") ? "/api/upload" : "./api/upload.php";
 }
 
+function getModerateEndpoint() {
+  return document.getElementById("credo-env") ? "/api/moderate" : "./api/moderate.php";
+}
+
+function checkLocalTextSafety(text) {
+  const clean = String(text || "").trim().toLowerCase();
+  if (!clean) return { action: "allow", category: "safe", reason: "" };
+  const judolRe =
+    /\b(slot\s*gacor|gacor\s*hari\s*ini|maxwin|zeus\s*gacor|pragmatic\s*play|sbobet|togel\s*online|bandar\s*togel|depo\s*10k|depo\s*pulsa|link\s*gacor|situs\s*slot|judi\s*online|judol|rtp\s*live\s*slot|scatter\s*hitam)\b/i;
+  if (judolRe.test(clean)) {
+    return {
+      action: "block",
+      category: "spam_judol",
+      reason: tr("Konten terdeteksi sebagai promosi judi online / spam terlarang.", "Content detected as prohibited gambling spam."),
+    };
+  }
+  const nsfwRe =
+    /\b(bokep|porno|pornografi|open\s*bo|vcs\s*murah|jual\s*konten\s*18\+|link\s*bokep|ngentot|memek|kontol|pepek|colmek|nude\s*leaks|onlyfans\s*leak)\b/i;
+  if (nsfwRe.test(clean)) {
+    return {
+      action: "block",
+      category: "nsfw_text",
+      reason: tr("Teks terdeteksi mengandung konten dewasa / eksplisit (NSFW).", "Text detected as explicit NSFW content."),
+    };
+  }
+  return { action: "allow", category: "safe", reason: "" };
+}
+
+async function extractVideoKeyframesDataUrls(videoBlob, count = 3) {
+  return new Promise((resolve) => {
+    const out = [];
+    let url = "";
+    try {
+      url = URL.createObjectURL(videoBlob);
+      const video = document.createElement("video");
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = "auto";
+      video.src = url;
+      const cleanup = () => {
+        try {
+          if (url) URL.revokeObjectURL(url);
+        } catch (_) {}
+      };
+      const timer = setTimeout(() => {
+        cleanup();
+        resolve(out);
+      }, 6000);
+
+      video.onerror = () => {
+        clearTimeout(timer);
+        cleanup();
+        resolve(out);
+      };
+      video.onloadedmetadata = async () => {
+        try {
+          const dur = Number(video.duration || 0);
+          const ratios = count <= 1 ? [0.25] : [0.15, 0.5, 0.85].slice(0, count);
+          const canvas = document.createElement("canvas");
+          const maxDim = 480;
+          const vw = video.videoWidth || 480;
+          const vh = video.videoHeight || 480;
+          const scale = Math.min(maxDim / vw, maxDim / vh, 1);
+          canvas.width = Math.max(1, Math.round(vw * scale));
+          canvas.height = Math.max(1, Math.round(vh * scale));
+          const ctx = canvas.getContext("2d");
+
+          for (const r of ratios) {
+            await new Promise((resSeek) => {
+              const t = dur > 0.4 ? Math.min(dur - 0.1, Math.max(0.1, dur * r)) : 0;
+              const onSeeked = () => {
+                video.removeEventListener("seeked", onSeeked);
+                try {
+                  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                  const durl = canvas.toDataURL("image/jpeg", 0.72);
+                  if (durl && durl.startsWith("data:image/")) out.push(durl);
+                } catch (_) {}
+                resSeek();
+              };
+              video.addEventListener("seeked", onSeeked);
+              try {
+                video.currentTime = t;
+              } catch (_) {
+                video.removeEventListener("seeked", onSeeked);
+                resSeek();
+              }
+            });
+          }
+        } catch (_) {}
+        clearTimeout(timer);
+        cleanup();
+        resolve(out);
+      };
+    } catch (_) {
+      if (url) {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (_) {}
+      }
+      resolve(out);
+    }
+  });
+}
+
+async function moderateContentBeforePublish({ text = "", images = [], context = "post" } = {}) {
+  if (isCurrentUserAdmin()) {
+    return { action: "allow", flagged: false, category: "safe", reason: "" };
+  }
+  const local = checkLocalTextSafety(text);
+  if (local.action === "block") {
+    throw new Error(local.reason);
+  }
+  const hasImages = Array.isArray(images) && images.length > 0;
+  const trimmedText = String(text || "").trim();
+  if (!hasImages && trimmedText.length < 18) {
+    return { action: "allow", flagged: false, category: "safe", reason: "" };
+  }
+  try {
+    const res = await fetch(getModerateEndpoint(), {
+      method: "POST",
+      headers: getAiAuthHeaders(),
+      body: JSON.stringify({
+        text: trimmedText.slice(0, 1500),
+        images: hasImages ? images.slice(0, 3) : [],
+        context,
+      }),
+    });
+    if (!res.ok) return { action: "allow", flagged: false, category: "safe", reason: "" };
+    const data = await res.json().catch(() => null);
+    if (!data || !data.ok) return { action: "allow", flagged: false, category: "safe", reason: "" };
+    if (data.action === "block") {
+      throw new Error(
+        data.reason ||
+          tr("Konten terdeteksi melanggar pedoman komunitas credo* (NSFW/kekerasan/spam).", "Content detected as violating credo* community guidelines (NSFW/violence/spam).")
+      );
+    }
+    if (data.action === "flag") {
+      return {
+        action: "flag",
+        flagged: true,
+        category: data.category || "nsfw_flag",
+        reason: data.reason || tr("Ditandai otomatis oleh filter NSFW AI untuk tinjauan Admin.", "Auto-flagged by AI NSFW filter for Admin review."),
+      };
+    }
+  } catch (err) {
+    if (err && /melanggar pedoman|konten dewasa|judi online|nsfw|gambling|explicit/i.test(String(err.message || ""))) {
+      throw err;
+    }
+    // Fail-open on transient network/API errors so legitimate users are never stuck
+  }
+  return { action: "allow", flagged: false, category: "safe", reason: "" };
+}
+
+async function autoFlagContentToAdmin({ targetType = "showcase", targetId = "", category = "nsfw", reason = "" } = {}) {
+  if (!SB || !CURRENT_SESSION?.user?.id || !targetId) return;
+  try {
+    await SB.from("reports").insert({
+      reporter_id: CURRENT_SESSION.user.id,
+      target_type: targetType,
+      target_id: String(targetId),
+      reason: `[AUTO-NSFW-FLAG · ${category}] ${String(reason || "Perlu tinjauan Admin").slice(0, 180)}`,
+    });
+  } catch (_) {}
+}
+
 async function uploadMediaBlobToStorage(blob, folder = "covers", ext = "jpg", contentType = "image/jpeg") {
   const cleanExt = String(ext || "bin").toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
   const cleanFolder = String(folder || "covers").toLowerCase().replace(/[^a-z]/g, "") || "covers";
+  const lowerType = String(contentType || "").toLowerCase();
 
-  // 1. Primary: Hybrid Hostinger local storage (returns portable site-relative /uploads/... URL)
+  // Pre-upload video keyframe NSFW scan (3 keyframes via canvas -> Gemini Flash)
+  if (lowerType.startsWith("video/") || ["mp4", "webm", "mov"].includes(cleanExt)) {
+    const frames = await extractVideoKeyframesDataUrls(blob, 3);
+    if (frames.length) {
+      await moderateContentBeforePublish({ images: frames, context: `video_${cleanFolder}` });
+    }
+  }
+
+  // 1. Primary: Hybrid Hostinger local storage (includes server-side Gemini Vision NSFW check on images!)
   try {
     const fd = new FormData();
     const uploadFile =
@@ -2056,6 +2230,13 @@ async function uploadMediaBlobToStorage(blob, folder = "covers", ext = "jpg", co
       headers,
       body: fd,
     });
+    if (res.status === 422) {
+      const errData = await res.json().catch(() => null);
+      throw new Error(
+        errData?.error ||
+          tr("Gambar terdeteksi melanggar pedoman komunitas (NSFW/kekerasan) dan tidak dapat diunggah.", "Image detected as violating community guidelines (NSFW/violence) and cannot be uploaded.")
+      );
+    }
     if (res.status === 429) {
       const errData = await res.json().catch(() => null);
       throw new Error(
@@ -2069,7 +2250,7 @@ async function uploadMediaBlobToStorage(blob, folder = "covers", ext = "jpg", co
       }
     }
   } catch (err) {
-    if (err && /batas unggah harian|daily upload limit/i.test(String(err.message || ""))) {
+    if (err && /batas unggah harian|daily upload limit|melanggar pedoman|nsfw|kekerasan|tidak dapat diunggah/i.test(String(err.message || ""))) {
       throw err;
     }
     // Graceful fallback to Supabase Storage if PHP/local upload endpoint is unavailable
@@ -6083,6 +6264,7 @@ async function submitComment(e, showcaseId) {
   setButtonLoading(btn, true, tr("Mengirim...", "Sending..."));
   startGlobalLoading();
   try {
+    await moderateContentBeforePublish({ text, context: "comment" });
     const insertPayload = {
       user_id: user.id,
       showcase_id: showcaseId,
@@ -6234,6 +6416,12 @@ async function saveShowcaseToSupabase({
   const cleanUrl = normalizeProjectUrl(project_url);
   const diffMeta = getDifficultyMeta(difficulty);
 
+  // Content & NSFW moderation check on post title + story before saving
+  const modCheck = await moderateContentBeforePublish({
+    text: `${cleanTitle}\n${cleanStory}`,
+    context: "post",
+  });
+
   // Gabungkan & rapikan daftar media visual (Cover + maks. 12 foto tambahan / video singkat) + file pendukung
   const cleanMedia = [];
   const seenUrls = new Set();
@@ -6345,6 +6533,14 @@ async function saveShowcaseToSupabase({
   if (insErr) throw insErr;
 
   const newShowcaseId = insertedRows?.[0]?.id || "";
+  if (modCheck?.flagged && newShowcaseId) {
+    await autoFlagContentToAdmin({
+      targetType: "showcase",
+      targetId: newShowcaseId,
+      category: modCheck.category,
+      reason: modCheck.reason,
+    });
+  }
   const xpRes = await addXpToProfile(user.id, diffMeta.xp);
   await syncSupabaseData();
 
@@ -10794,6 +10990,16 @@ async function submitEditProfile(e) {
     life_title: document.getElementById("epLifeTitle").value,
     updated_at: new Date().toISOString(),
   };
+
+  try {
+    await moderateContentBeforePublish({
+      text: `${payload.display_name}\n${payload.bio}`,
+      context: "profile",
+    });
+  } catch (modErr) {
+    toast(modErr.message || tr("Teks profil melanggar pedoman komunitas.", "Profile text violates community guidelines."));
+    return;
+  }
 
   const submitBtn = e.target?.querySelector?.('button[type="submit"]');
   setButtonLoading(submitBtn, true, tr("Menyimpan...", "Saving..."));
