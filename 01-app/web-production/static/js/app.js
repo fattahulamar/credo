@@ -868,6 +868,7 @@ let SB_COMPETITIONS = [];
 let SB_COMPETITION_ENTRIES = [];
 let SB_ADMIN_REPORTS = [];
 let SB_ADMIN_AUDIT_LOGS = [];
+let SB_ADMIN_PAGE_VIEWS = [];
 let SB_USER_WARNINGS = [];
 let SB_ADMIN_MODERATION_READY = true;
 let SB_SCHEMA_READY = true;
@@ -910,6 +911,7 @@ const UI = {
   guideSection: "titles",
   homeFilter: "semua",
   adminTab: "reports",
+  adminStatsRange: "14d",
   adminReportFilter: "open",
   adminUserQuery: "",
   adminUserFilter: "all",
@@ -3412,6 +3414,7 @@ async function syncSupabaseData() {
       userWarningsRes,
       adminReportsRes,
       adminAuditRes,
+      adminPageViewsRes,
     ] = await Promise.all([
       safeQuery(SB.from("profiles").select("*").order("xp", { ascending: false }).limit(200)),
       safeQuery(SB.from("showcases").select("*").order("created_at", { ascending: false }).limit(100)),
@@ -3453,6 +3456,14 @@ async function syncSupabaseData() {
         : Promise.resolve({ data: [], error: null }),
       isCurrentUserAdmin()
         ? safeQuery(SB.from("admin_audit_logs").select("*").order("created_at", { ascending: false }).limit(150))
+        : Promise.resolve({ data: [], error: null }),
+      isCurrentUserAdmin()
+        ? safeQuery(
+            SB.from("page_views")
+              .select("id,page_tab,path,referrer,session_id,created_at")
+              .order("created_at", { ascending: false })
+              .limit(2500)
+          )
         : Promise.resolve({ data: [], error: null }),
     ]);
 
@@ -3506,6 +3517,7 @@ async function syncSupabaseData() {
           ...row,
           target_profile: row.target_user_id ? profMap.get(row.target_user_id) || null : null,
         }));
+    SB_ADMIN_PAGE_VIEWS = adminPageViewsRes?.error ? [] : adminPageViewsRes?.data || [];
 
     if (STATE) {
       rebuildCommunityCollections();
@@ -14302,6 +14314,269 @@ function setAdminSubTab(subTab) {
   renderApp();
 }
 
+function setAdminStatsRange(range) {
+  UI.adminStatsRange = range;
+  renderApp();
+}
+
+function normalizeReferrerHost(rawRef) {
+  const s = String(rawRef || "").trim();
+  if (!s) return tr("Langsung / Direct", "Direct");
+  try {
+    const u = new URL(s);
+    const host = u.hostname.replace(/^www\./i, "").toLowerCase();
+    if (!host || host === "credo.web.id") return tr("Internal / Langsung", "Internal / Direct");
+    if (host.includes("instagram")) return "Instagram";
+    if (host.includes("tiktok")) return "TikTok";
+    if (host.includes("threads")) return "Threads";
+    if (host.includes("google")) return "Google Search";
+    if (host.includes("github")) return "GitHub";
+    if (host.includes("linkedin")) return "LinkedIn";
+    if (host.includes("whatsapp") || host === "wa.me") return "WhatsApp";
+    if (host === "t.co" || host.includes("twitter") || host === "x.com") return "X / Twitter";
+    return host;
+  } catch (_) {
+    return s.slice(0, 32);
+  }
+}
+
+function renderAdminAnalyticsTab(profMap) {
+  const range = UI.adminStatsRange || "14d";
+  const rangeDays = range === "7d" ? 7 : range === "30d" ? 30 : range === "all" ? 3650 : 14;
+  const now = new Date();
+  const todayKey = getLocalDayKey(now);
+  const cutoffMs = range === "all" ? 0 : now.getTime() - rangeDays * 86400000;
+
+  const viewsInRange = SB_ADMIN_PAGE_VIEWS.filter((v) => {
+    const t = new Date(v.created_at || 0).getTime();
+    return Number.isFinite(t) && t >= cutoffMs;
+  });
+  const viewsToday = SB_ADMIN_PAGE_VIEWS.filter((v) => getLocalDayKey(v.created_at) === todayKey);
+  const uniqueSessionsInRange = new Set(viewsInRange.map((v) => v.session_id || v.id)).size;
+  const uniqueSessionsToday = new Set(viewsToday.map((v) => v.session_id || v.id)).size;
+
+  const activeStreakToday = SB_PROFILES.filter((p) => computeUserStreakState(p.id, p.streak_count).lit).length;
+  const postsInRange = SB_SHOWCASES.filter((s) => new Date(s.created_at || 0).getTime() >= cutoffMs).length;
+  const logsInRange = SB_DAILY_LOGS.filter((l) => new Date(l.created_at || 0).getTime() >= cutoffMs).length;
+  const totalInteractions =
+    SB_POST_LIKES.length + SB_POST_COMMENTS.length + SB_REPOSTS.length + SB_FOLLOWS.length;
+
+  // Daily chart buckets (7 or 14 days for clean visual bars)
+  const chartDays = range === "7d" ? 7 : 14;
+  const buckets = [];
+  for (let i = chartDays - 1; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    const key = getLocalDayKey(d);
+    buckets.push({
+      key,
+      label: `${d.getDate()}/${d.getMonth() + 1}`,
+      views: 0,
+      sessions: new Set(),
+    });
+  }
+  const bucketMap = new Map(buckets.map((b) => [b.key, b]));
+  SB_ADMIN_PAGE_VIEWS.forEach((v) => {
+    const k = getLocalDayKey(v.created_at);
+    const b = bucketMap.get(k);
+    if (b) {
+      b.views += 1;
+      b.sessions.add(v.session_id || v.id);
+    }
+  });
+  const maxViews = Math.max(1, ...buckets.map((b) => b.views));
+
+  // Top Pages
+  const tabCounts = new Map();
+  viewsInRange.forEach((v) => {
+    const tab = String(v.page_tab || "home").toLowerCase();
+    tabCounts.set(tab, (tabCounts.get(tab) || 0) + 1);
+  });
+  const topTabs = Array.from(tabCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6);
+  const tabTotal = Math.max(1, viewsInRange.length);
+
+  // Top Referrers
+  const refCounts = new Map();
+  viewsInRange.forEach((v) => {
+    const host = normalizeReferrerHost(v.referrer);
+    refCounts.set(host, (refCounts.get(host) || 0) + 1);
+  });
+  const topRefs = Array.from(refCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6);
+
+  // Top Categories
+  const catCounts = new Map();
+  SB_SHOWCASES.forEach((s) => {
+    const c = String(s.category || "Lainnya");
+    catCounts.set(c, (catCounts.get(c) || 0) + 1);
+  });
+  const topCats = Array.from(catCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5);
+  const maxCat = Math.max(1, topCats[0]?.[1] || 1);
+
+  // Top Engaged Posts
+  const topPosts = SB_SHOWCASES.map((s) => {
+    const likes = SB_POST_LIKES.filter((l) => l.showcase_id === s.id).length;
+    const cmts = SB_POST_COMMENTS.filter((c) => c.showcase_id === s.id).length;
+    const reps = SB_REPOSTS.filter((r) => r.showcase_id === s.id).length;
+    return { item: s, likes, cmts, reps, score: likes + cmts * 2 + reps * 2 };
+  })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
+
+  const svgW = 560;
+  const svgH = 175;
+  const padL = 12;
+  const padR = 12;
+  const padT = 18;
+  const padB = 28;
+  const plotW = svgW - padL - padR;
+  const plotH = svgH - padT - padB;
+  const slotW = plotW / buckets.length;
+  const barW = Math.max(12, Math.min(28, slotW * 0.56));
+
+  const barsSvg = buckets
+    .map((b, idx) => {
+      const cx = padL + idx * slotW + slotW / 2;
+      const vh = Math.max(b.views > 0 ? 4 : 2, (b.views / maxViews) * plotH);
+      const uh = Math.max(b.sessions.size > 0 ? 3 : 0, (b.sessions.size / maxViews) * plotH);
+      const vy = padT + plotH - vh;
+      const uy = padT + plotH - uh;
+      const showLabel = chartDays <= 7 || idx % 2 === 0 || idx === buckets.length - 1;
+      return `
+        <g>
+          <title>${esc(b.key)}: ${b.views} views, ${b.sessions.size} sesi unik</title>
+          <rect x="${(cx - barW / 2).toFixed(1)}" y="${vy.toFixed(1)}" width="${barW.toFixed(1)}" height="${vh.toFixed(1)}" rx="5" fill="#A74B31" opacity="0.88" />
+          ${uh > 0 ? `<rect x="${(cx - barW / 2).toFixed(1)}" y="${uy.toFixed(1)}" width="${barW.toFixed(1)}" height="${uh.toFixed(1)}" rx="4" fill="#F59E0B" opacity="0.92" />` : ""}
+          ${b.views > 0 ? `<text x="${cx.toFixed(1)}" y="${Math.max(11, vy - 4).toFixed(1)}" text-anchor="middle" fill="currentColor" opacity="0.72" font-size="9.5" font-family="JetBrains Mono, monospace">${b.views}</text>` : ""}
+          ${showLabel ? `<text x="${cx.toFixed(1)}" y="${svgH - 8}" text-anchor="middle" fill="currentColor" opacity="0.58" font-size="10" font-family="JetBrains Mono, monospace">${esc(b.label)}</text>` : ""}
+        </g>
+      `;
+    })
+    .join("");
+
+  const renderBarList = (entries, totalBase, emptyMsg) =>
+    entries.length
+      ? entries
+          .map(([label, cnt]) => {
+            const pct = Math.round((cnt / Math.max(1, totalBase)) * 100);
+            return `
+              <div class="admin-stat-bar-row">
+                <div class="admin-stat-bar-meta">
+                  <span class="admin-stat-bar-name">${esc(label)}</span>
+                  <span class="admin-stat-bar-val">${cnt} <span class="post-time">(${pct}%)</span></span>
+                </div>
+                <div class="admin-stat-track"><div class="admin-stat-fill" style="width:${Math.max(4, pct)}%;"></div></div>
+              </div>
+            `;
+          })
+          .join("")
+      : `<p class="muted-sub" style="font-size:12.5px;margin:6px 0 0;">${esc(emptyMsg)}</p>`;
+
+  return `
+    <div class="filter-row" style="margin-bottom:12px;">
+      <button type="button" class="filter-pill ${range === "7d" ? "active" : ""}" onclick="setAdminStatsRange('7d')">${tr("7 Hari", "7 Days")}</button>
+      <button type="button" class="filter-pill ${range === "14d" ? "active" : ""}" onclick="setAdminStatsRange('14d')">${tr("14 Hari", "14 Days")}</button>
+      <button type="button" class="filter-pill ${range === "30d" ? "active" : ""}" onclick="setAdminStatsRange('30d')">${tr("30 Hari", "30 Days")}</button>
+      <button type="button" class="filter-pill ${range === "all" ? "active" : ""}" onclick="setAdminStatsRange('all')">${tr("Semua", "All Time")}</button>
+    </div>
+
+    <div class="admin-stats-grid">
+      <div class="card admin-stat-card">
+        <span class="admin-kpi-lbl">${tr("Kunjungan (Page Views)", "Page Views")}</span>
+        <span class="admin-stat-big">${viewsInRange.length}</span>
+        <span class="post-time">${tr("Hari ini", "Today")}: <strong>${viewsToday.length}</strong></span>
+      </div>
+      <div class="card admin-stat-card">
+        <span class="admin-kpi-lbl">${tr("Sesi Pengunjung Unik", "Unique Sessions")}</span>
+        <span class="admin-stat-big">${uniqueSessionsInRange}</span>
+        <span class="post-time">${tr("Hari ini", "Today")}: <strong>${uniqueSessionsToday}</strong></span>
+      </div>
+      <div class="card admin-stat-card">
+        <span class="admin-kpi-lbl">${tr("User Aktif Hari Ini", "Active Streak Today")}</span>
+        <span class="admin-stat-big" style="color:#4ADE80;">${activeStreakToday}</span>
+        <span class="post-time">${tr("dari", "of")} ${SB_PROFILES.length} ${tr("user", "users")}</span>
+      </div>
+      <div class="card admin-stat-card">
+        <span class="admin-kpi-lbl">${tr("AI Diary Logs", "AI Diary Logs")}</span>
+        <span class="admin-stat-big">${SB_DAILY_LOGS.length}</span>
+        <span class="post-time">+${logsInRange} ${tr("di periode ini", "in range")}</span>
+      </div>
+      <div class="card admin-stat-card">
+        <span class="admin-kpi-lbl">${tr("Postingan / Karya", "Posts / Works")}</span>
+        <span class="admin-stat-big">${SB_SHOWCASES.length}</span>
+        <span class="post-time">+${postsInRange} ${tr("di periode ini", "in range")}</span>
+      </div>
+      <div class="card admin-stat-card">
+        <span class="admin-kpi-lbl">${tr("Total Interaksi", "Total Engagement")}</span>
+        <span class="admin-stat-big">${totalInteractions}</span>
+        <span class="post-time">${SB_POST_LIKES.length} like · ${SB_POST_COMMENTS.length} komen · ${SB_FOLLOWS.length} follow</span>
+      </div>
+    </div>
+
+    <article class="card admin-item-card" style="margin-top:10px;">
+      <div class="admin-item-head" style="margin-bottom:8px;">
+        <div>
+          <div style="font-weight:800;font-size:14.5px;">${tr(`Tren Kunjungan ${chartDays} Hari Terakhir`, `Traffic Trend (Last ${chartDays} Days)`)}</div>
+          <div class="post-time">${tr("Sumber langsung dari tabel page_views Supabase secara real-time", "Live data directly from Supabase page_views")}</div>
+        </div>
+        <div class="admin-chart-legend">
+          <span><i style="background:#A74B31;"></i>${tr("Page Views", "Page Views")}</span>
+          <span><i style="background:#F59E0B;"></i>${tr("Sesi Unik", "Unique Sessions")}</span>
+        </div>
+      </div>
+      <svg class="admin-stats-svg" viewBox="0 0 ${svgW} ${svgH}" role="img" aria-label="Grafik kunjungan website">
+        <line x1="${padL}" y1="${padT + plotH}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="currentColor" stroke-opacity="0.16" stroke-width="1" />
+        ${barsSvg}
+      </svg>
+    </article>
+
+    <div class="admin-stats-2col" style="margin-top:10px;">
+      <article class="card admin-item-card">
+        <div style="font-weight:800;font-size:14px;margin-bottom:10px;">${tr("Halaman Terpopuler", "Top Pages / Tabs")}</div>
+        ${renderBarList(topTabs, tabTotal, tr("Belum ada data kunjungan di periode ini.", "No traffic data in this range yet."))}
+      </article>
+      <article class="card admin-item-card">
+        <div style="font-weight:800;font-size:14px;margin-bottom:10px;">${tr("Sumber Traffic (Referrer)", "Traffic Sources")}</div>
+        ${renderBarList(topRefs, tabTotal, tr("Belum ada data referrer di periode ini.", "No referrer data in this range yet."))}
+      </article>
+    </div>
+
+    <div class="admin-stats-2col" style="margin-top:10px;">
+      <article class="card admin-item-card">
+        <div style="font-weight:800;font-size:14px;margin-bottom:10px;">${tr("Kategori Konten Teratas", "Top Content Categories")}</div>
+        ${renderBarList(topCats, maxCat, tr("Belum ada postingan.", "No posts yet."))}
+      </article>
+      <article class="card admin-item-card">
+        <div style="font-weight:800;font-size:14px;margin-bottom:10px;">${tr("Postingan Paling Ramai", "Most Engaged Posts")}</div>
+        ${
+          topPosts.length
+            ? `<div class="admin-top-posts">
+                ${topPosts
+                  .map(({ item, likes, cmts, reps }) => {
+                    const author = profMap.get(item.user_id);
+                    return `
+                      <button type="button" class="admin-top-post-row" onclick="openSinglePostView('${esc(item.id)}')">
+                        <div style="min-width:0;text-align:left;">
+                          <div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(item.title || tr("Update Harian", "Daily Update"))}</div>
+                          <div class="post-time">@${esc((author?.username || "user").replace(/^@/, ""))} · ${likes} like · ${cmts} komen · ${reps} repost</div>
+                        </div>
+                        <span class="icon-wrap">${icon("arrowRight")}</span>
+                      </button>
+                    `;
+                  })
+                  .join("")}
+              </div>`
+            : `<p class="muted-sub" style="font-size:12.5px;">${tr("Belum ada postingan.", "No posts yet.")}</p>`
+        }
+      </article>
+    </div>
+  `;
+}
+
 function setAdminReportFilter(filter) {
   UI.adminReportFilter = filter;
   renderApp();
@@ -14423,6 +14698,8 @@ function renderAdminPanel() {
           : `<div class="card" style="padding:26px;text-align:center;"><p class="muted-sub">${tr("Tidak ada laporan pada filter ini. Ruang credo* aman!", "No reports in this filter. credo* is clean!")}</p></div>`
       }
     `;
+  } else if (UI.adminTab === "analytics") {
+    tabBodyHtml = renderAdminAnalyticsTab(profMap);
   } else if (UI.adminTab === "users") {
     const q = String(UI.adminUserQuery || "").trim().toLowerCase();
     const filteredUsers = SB_PROFILES.filter((p) => {
@@ -14594,6 +14871,7 @@ function renderAdminPanel() {
 
       <div class="profile-tabs" role="tablist">
         <button type="button" class="profile-tab-btn ${UI.adminTab === "reports" ? "active" : ""}" onclick="setAdminSubTab('reports')">${tr("Laporan", "Reports")}${openReports ? ` (${openReports})` : ""}</button>
+        <button type="button" class="profile-tab-btn ${UI.adminTab === "analytics" ? "active" : ""}" onclick="setAdminSubTab('analytics')">${tr("Statistik", "Analytics")}</button>
         <button type="button" class="profile-tab-btn ${UI.adminTab === "users" ? "active" : ""}" onclick="setAdminSubTab('users')">${tr("Pengguna", "Users")}</button>
         <button type="button" class="profile-tab-btn ${UI.adminTab === "posts" ? "active" : ""}" onclick="setAdminSubTab('posts')">${tr("Postingan", "Posts")}</button>
         <button type="button" class="profile-tab-btn ${UI.adminTab === "audit" ? "active" : ""}" onclick="setAdminSubTab('audit')">${tr("Audit Log", "Audit Log")}</button>
