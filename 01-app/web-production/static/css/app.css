@@ -7977,6 +7977,12 @@ select:focus-visible,
   display: inline-flex;
 }
 
+.mobile-guide-btn.active {
+  border-color: rgba(167, 75, 49, 0.55);
+  color: #DF7B5E;
+  background: rgba(167, 75, 49, 0.14);
+}
+
 @media (min-width: 900px) {
   .mobile-guide-btn {
     display: none !important;

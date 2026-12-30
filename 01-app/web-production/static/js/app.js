@@ -2555,7 +2555,7 @@ async function handleModalCoverSelect(e) {
     toast(tr("Cover karya ditambahkan!", "Work cover added!"));
   } catch (err) {
     renderModalCoverPreview();
-    toast(err.message || tr("Gagal memproses cover.", "Failed to process cover."));
+    toast(friendlyErrorMessage(err, "Gagal memproses cover.", "Failed to process cover."));
   } finally {
     stopGlobalLoading();
     e.target.value = "";
@@ -2760,7 +2760,7 @@ async function processImageFileForSlot(file, slot, successMsg = null) {
     toast(doneMsg);
     return true;
   } catch (err) {
-    toast(err.message || tr("Gagal memproses foto.", "Failed to process photo."));
+    toast(friendlyErrorMessage(err, "Gagal memproses foto.", "Failed to process photo."));
     return false;
   } finally {
     if (loadingPill && loadingPill.parentNode) loadingPill.remove();
@@ -6153,7 +6153,7 @@ async function toggleLike(showcaseId) {
     await syncSupabaseData();
     renderApp();
   } catch (err) {
-    toast(err.message || tr("Gagal memperbarui suka. Pastikan tabel post_likes sudah dibuat di Supabase.", "Failed to update like. Make sure the post_likes table exists in Supabase."));
+    toast(friendlyErrorMessage(err, "Gagal memperbarui suka. Coba lagi sebentar.", "Failed to update like. Please try again."));
   }
 }
 
@@ -6336,7 +6336,7 @@ async function submitReport(e, targetType, targetId) {
     toast(tr("Laporan terkirim. Terima kasih sudah menjaga komunitas.", "Report submitted. Thank you for keeping the community safe."));
   } catch (err) {
     closeModal("reportModal");
-    toast(err.message || tr("Laporan tercatat.", "Report recorded."));
+    toast(friendlyErrorMessage(err, "Laporan tercatat.", "Report recorded."));
   }
 }
 
@@ -6516,7 +6516,7 @@ async function submitComment(e, showcaseId) {
     renderApp();
   } catch (err) {
     setButtonLoading(btn, false);
-    toast(err.message || tr("Gagal mengirim komentar. Pastikan tabel post_comments sudah dibuat di Supabase.", "Failed to post comment. Make sure the post_comments table exists in Supabase."));
+    toast(friendlyErrorMessage(err, "Gagal mengirim komentar. Coba lagi sebentar.", "Failed to post comment. Please try again."));
   } finally {
     stopGlobalLoading();
   }
@@ -7254,9 +7254,22 @@ function openProfilePhotoLightbox(targetUserId) {
   hydrateIcons();
 }
 
-async function deleteDailyLog(logId) {
+function deleteDailyLog(logId) {
   const user = requireAuthOrPrompt();
-  if (!user) return;
+  if (!user || !logId) return;
+  openConfirmActionModal({
+    title: tr("Hapus Daily Log?", "Delete Daily Log?"),
+    subtitle: tr("Catatan progres yang dihapus tidak dapat dipulihkan.", "Deleted logs cannot be restored."),
+    message: tr("Yakin ingin menghapus catatan Daily Log ini?", "Are you sure you want to delete this Daily Log entry?"),
+    confirmLabel: tr("Ya, Hapus", "Yes, Delete"),
+    danger: true,
+    onConfirm: () => executeDeleteDailyLog(logId),
+  });
+}
+
+async function executeDeleteDailyLog(logId) {
+  const user = requireAuthOrPrompt();
+  if (!user || !logId) return;
   try {
     const { error } = await SB.from("daily_logs").delete().eq("id", logId).eq("user_id", user.id);
     if (error) throw error;
@@ -7684,7 +7697,7 @@ async function handleQuickBentoCoverChange(e) {
     toast(tr("Cover Bento diperbarui!", "Bento cover updated!"));
     renderApp();
   } catch (err) {
-    toast(err.message || tr("Gagal memperbarui cover.", "Failed to update cover."));
+    toast(friendlyErrorMessage(err, "Gagal memperbarui cover.", "Failed to update cover."));
   } finally {
     UI.quickBentoCoverTargetId = "";
     e.target.value = "";
@@ -7883,7 +7896,7 @@ async function handleEditShowcaseCoverSelect(e) {
     renderEditShowcaseCoverPreview();
     toast(tr("Cover siap disimpan!", "Cover ready to save!"));
   } catch (err) {
-    toast(err.message || tr("Gagal memproses cover.", "Failed to process cover."));
+    toast(friendlyErrorMessage(err, "Gagal memproses cover.", "Failed to process cover."));
   }
 }
 
@@ -8003,7 +8016,7 @@ async function submitEditShowcase(e) {
     toast(tr("Karya berhasil diperbarui!", "Work updated!"));
     renderApp();
   } catch (err) {
-    toast(err.message || tr("Gagal memperbarui karya.", "Failed to update work."));
+    toast(friendlyErrorMessage(err, "Gagal memperbarui karya.", "Failed to update work."));
   } finally {
     setButtonLoading(btn, false);
     stopGlobalLoading();
@@ -10837,7 +10850,7 @@ async function scanCertificateWithAI() {
     UI.certAiNote = cert.confidence_note || tr("Detail sertifikat berhasil dibaca — cek kembali sebelum simpan.", "Certificate details extracted — please review before saving.");
     toast(tr("Sertifikat berhasil dipindai oleh Gemini AI!", "Certificate scanned by Gemini AI!"));
   } catch (err) {
-    toast(err.message || tr("Gagal memindai sertifikat.", "Failed to scan certificate."));
+    toast(friendlyErrorMessage(err, "Gagal memindai sertifikat.", "Failed to scan certificate."));
   } finally {
     UI.certAiLoading = false;
     renderCertAiScanBar();
@@ -10974,9 +10987,22 @@ async function submitCertificate(e) {
   }
 }
 
-async function deleteCertificate(certId) {
+function deleteCertificate(certId) {
   const user = requireAuthOrPrompt();
-  if (!user) return;
+  if (!user || !certId) return;
+  openConfirmActionModal({
+    title: tr("Hapus Sertifikat?", "Delete Certificate?"),
+    subtitle: tr("Sertifikat yang dihapus tidak dapat dipulihkan.", "Deleted certificates cannot be restored."),
+    message: tr("Yakin ingin menghapus sertifikat ini dari profilmu?", "Are you sure you want to delete this certificate from your profile?"),
+    confirmLabel: tr("Ya, Hapus", "Yes, Delete"),
+    danger: true,
+    onConfirm: () => executeDeleteCertificate(certId),
+  });
+}
+
+async function executeDeleteCertificate(certId) {
+  const user = requireAuthOrPrompt();
+  if (!user || !certId) return;
   try {
     const { error } = await SB.from("certificates").delete().eq("id", certId).eq("user_id", user.id);
     if (error) throw error;
@@ -11515,7 +11541,7 @@ async function submitDiaryChat(e) {
     }
   } catch (err) {
     UI.diaryMessages.push({ id: `dm_err_${Date.now()}`, sender: "ai", text: `${err.message || tr("Gagal menghubungi Gemini API.", "Failed to reach Gemini API.")}`, time: now });
-    toast(err.message || tr("Gagal menghubungi Gemini API.", "Failed to reach Gemini API."));
+    toast(friendlyErrorMessage(err, "Gagal menghubungi layanan AI. Coba beberapa saat lagi.", "Failed to reach AI service. Please try again shortly."));
   } finally {
     UI.diaryLoading = false;
     renderApp();
@@ -11596,7 +11622,7 @@ async function requestWeeklyRecap() {
       throw new Error(tr("Respon rekap tidak valid.", "Invalid recap response."));
     }
   } catch (err) {
-    toast(err.message || tr("Gagal membuat rekap mingguan.", "Failed to generate weekly recap."));
+    toast(friendlyErrorMessage(err, "Gagal membuat rekap mingguan.", "Failed to generate weekly recap."));
   } finally {
     UI.recapLoading = false;
     renderApp();
@@ -12310,7 +12336,7 @@ async function analyzeShowcasePhotosWithAI() {
     UI.showcaseAiNote = stripEmojis(draft.visual_note || tr("Form diisi otomatis oleh Gemini Vision — kamu bebas sunting sebelum simpan.", "Auto-filled by Gemini Vision — feel free to edit before saving."));
     toast(tr("Form Upload Karya diisi otomatis oleh Gemini AI.", "Upload Work form auto-filled by Gemini AI."));
   } catch (err) {
-    toast(err.message || tr("Gagal menganalisis foto karya.", "Failed to analyze work photo."));
+    toast(friendlyErrorMessage(err, "Gagal menganalisis foto karya.", "Failed to analyze work photo."));
   } finally {
     UI.showcaseAiLoading = false;
     renderPendingMediaStrip("modal");
@@ -14694,7 +14720,7 @@ async function acknowledgeUserWarning(warningId) {
     toast(tr("Peringatan telah dikonfirmasi.", "Warning acknowledged."));
   } catch (err) {
     closeModal("userWarningModal");
-    toast(err.message || tr("Peringatan ditutup.", "Warning dismissed."));
+    toast(friendlyErrorMessage(err, "Peringatan ditutup.", "Warning dismissed."));
   }
 }
 
@@ -15363,7 +15389,7 @@ async function submitAdminDeletePost(e, showcaseId, reportId = "") {
     renderApp();
   } catch (err) {
     setButtonLoading(btn, false);
-    toast(err.message || tr("Gagal menghapus postingan. Pastikan admin_moderation.sql sudah dijalankan di Supabase.", "Failed to delete post. Ensure admin_moderation.sql is applied in Supabase."));
+    toast(friendlyErrorMessage(err, "Gagal menghapus postingan. Pastikan admin_moderation.sql sudah dijalankan di Supabase.", "Failed to delete post. Ensure admin_moderation.sql is applied in Supabase."));
   } finally {
     stopGlobalLoading();
   }
@@ -15460,7 +15486,7 @@ async function submitAdminWarning(e, targetUserId, relatedPostId = "", reportId 
     renderApp();
   } catch (err) {
     setButtonLoading(btn, false);
-    toast(err.message || tr("Gagal mengirim peringatan. Pastikan admin_moderation.sql sudah dijalankan di Supabase.", "Failed to send warning. Ensure admin_moderation.sql is applied."));
+    toast(friendlyErrorMessage(err, "Gagal mengirim peringatan. Pastikan admin_moderation.sql sudah dijalankan di Supabase.", "Failed to send warning. Ensure admin_moderation.sql is applied."));
   } finally {
     stopGlobalLoading();
   }
@@ -15537,7 +15563,7 @@ async function submitAdminBanToggle(e, targetUserId, shouldBan, reportId = "") {
     renderApp();
   } catch (err) {
     if (btn) setButtonLoading(btn, false);
-    toast(err.message || tr("Gagal memperbarui status blokir. Pastikan admin_moderation.sql sudah dijalankan.", "Failed to update ban status. Ensure admin_moderation.sql is applied."));
+    toast(friendlyErrorMessage(err, "Gagal memperbarui status blokir. Pastikan admin_moderation.sql sudah dijalankan di Supabase.", "Failed to update ban status. Ensure admin_moderation.sql is applied."));
   } finally {
     stopGlobalLoading();
   }
@@ -15575,7 +15601,7 @@ async function adminUpdateReportStatus(reportId, nextStatus) {
     toast(tr("Status laporan diperbarui.", "Report status updated."));
     renderApp();
   } catch (err) {
-    toast(err.message || tr("Gagal memperbarui status laporan.", "Failed to update report status."));
+    toast(friendlyErrorMessage(err, "Gagal memperbarui status laporan.", "Failed to update report status."));
   } finally {
     stopGlobalLoading();
   }
