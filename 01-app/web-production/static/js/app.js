@@ -327,7 +327,7 @@ function tMissionLabel(m) {
     case "daily_logs":
       return `Record at least ${min} Daily ${min === 1 ? "Log" : "Logs"} in AI Diary`;
     case "missions_posted":
-      return `Publish ${min} Get Help ${min === 1 ? "mission" : "missions"}`;
+      return `Publish ${min} collaboration ${min === 1 ? "post" : "posts"}`;
     case "level":
       return `Reach at least Level ${min}`;
     case "certs_and_level":
@@ -335,9 +335,9 @@ function tMissionLabel(m) {
     case "polymath":
       return `Upload across at least ${m.catsMin} categories (${m.totalMin}+ total entries)`;
     case "missions_and_logs":
-      return `Publish ${m.missionsMin} Get Help ${m.missionsMin === 1 ? "mission" : "missions"} & record ${m.logsMin} Daily Logs`;
+      return `Publish ${m.missionsMin} collaboration ${m.missionsMin === 1 ? "post" : "posts"} & record ${m.logsMin} Daily Logs`;
     case "missions_and_level":
-      return `Publish ${m.missionsMin} Get Help ${m.missionsMin === 1 ? "mission" : "missions"} & reach Level ${m.levelMin}`;
+      return `Publish ${m.missionsMin} collaboration ${m.missionsMin === 1 ? "post" : "posts"} & reach Level ${m.levelMin}`;
     case "certs_and_logs":
       return `Upload ${m.certsMin} ${m.certsMin === 1 ? "Certificate" : "Certificates"} & record ${m.logsMin} Daily Logs`;
     case "logs_and_level":
@@ -1903,6 +1903,151 @@ function selectDifficulty(slot, diffId) {
           ? tr("Link Proyek / Repo / Demo (Wajib jika tanpa Cover)", "Project / Repo / Demo Link (Required without Cover)")
           : tr("Link Proyek / Repo / Demo (opsional)", "Project / Repo / Demo Link (optional)");
     }
+  }
+}
+
+function friendlyErrorMessage(err, fallbackId = "", fallbackEn = "") {
+  const raw = typeof err === "string" ? err.trim() : String(err?.message || "").trim();
+  if (
+    raw &&
+    /melanggar pedoman|konten dewasa|judi online|batas unggah|karakter|wajib lampirkan|masuk dulu|silakan masuk|diblokir|harian tercapai|tidak ditemukan|tidak valid|minimal|maksimal|nsfw|gambling|explicit|daily upload limit/i.test(
+      raw
+    )
+  ) {
+    return raw;
+  }
+  if (/failed to fetch|networkerror|load failed|network request failed|fetch failed/i.test(raw)) {
+    return tr(
+      "Koneksi internet terputus. Periksa jaringanmu lalu coba lagi.",
+      "Network connection lost. Check your internet and try again."
+    );
+  }
+  if (/row-level security|permission denied|not authorized|jwt|401|403/i.test(raw)) {
+    return tr(
+      "Sesi login habis atau aksi tidak diizinkan. Coba muat ulang halaman atau masuk ulang.",
+      "Session expired or action not permitted. Try refreshing or signing in again."
+    );
+  }
+  if (/duplicate key|23505|already exists|unique constraint/i.test(raw)) {
+    return tr(
+      "Data sudah digunakan (misalnya username sudah terpakai). Coba gunakan nama lain.",
+      "That value is already taken (e.g. username). Please try another."
+    );
+  }
+  if (/value too long|22001|check constraint/i.test(raw)) {
+    return tr(
+      "Teks terlalu panjang atau format belum sesuai. Persingkat sedikit lalu coba lagi.",
+      "Text is too long or invalid format. Shorten it slightly and try again."
+    );
+  }
+  if (/429|rate limit|too many requests/i.test(raw)) {
+    return tr(
+      "Terlalu banyak percobaan dalam waktu singkat. Tunggu sebentar lalu coba lagi.",
+      "Too many requests in a short time. Please wait a moment and try again."
+    );
+  }
+  if (/timeout|timed out|abort/i.test(raw)) {
+    return tr(
+      "Permintaan terlalu lama merespons. Coba ulangi beberapa detik lagi.",
+      "Request timed out. Please try again in a few seconds."
+    );
+  }
+  if (fallbackId || fallbackEn) return tr(fallbackId, fallbackEn);
+  return tr(
+    "Terjadi kendala sementara. Coba lagi beberapa saat lagi.",
+    "Something went wrong. Please try again shortly."
+  );
+}
+
+let _pendingConfirmCallback = null;
+
+function openConfirmActionModal({
+  title = "",
+  subtitle = "",
+  message = "",
+  confirmLabel = "",
+  cancelLabel = "",
+  danger = true,
+  onConfirm = null,
+} = {}) {
+  _pendingConfirmCallback = typeof onConfirm === "function" ? onConfirm : null;
+  const titleEl = document.getElementById("confirmActionTitle");
+  const subEl = document.getElementById("confirmActionSub");
+  const bodyEl = document.getElementById("confirmActionBody");
+  if (!bodyEl) return;
+  if (titleEl) titleEl.textContent = title || tr("Konfirmasi Tindakan", "Confirm Action");
+  if (subEl) subEl.textContent = subtitle || "";
+  const confirmCls = danger ? "btn-danger-solid" : "btn-lime";
+  bodyEl.innerHTML = `
+    <p style="font-size:13.5px;line-height:1.55;margin:0 0 14px;">${esc(message)}</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-ghost" onclick="closeModal('confirmActionModal')">${esc(cancelLabel || tr("Batal", "Cancel"))}</button>
+      <button type="button" class="${confirmCls}" style="padding:9px 16px;" onclick="runPendingConfirmAction()">${esc(confirmLabel || tr("Ya, Lanjutkan", "Yes, Continue"))}</button>
+    </div>
+  `;
+  openModal("confirmActionModal");
+}
+
+function runPendingConfirmAction() {
+  const fn = _pendingConfirmCallback;
+  _pendingConfirmCallback = null;
+  closeModal("confirmActionModal");
+  if (typeof fn === "function") fn();
+}
+
+const UPLOAD_DRAFT_KEY = "credo_upload_draft_v1";
+let _skipUploadDraftSave = false;
+
+function saveUploadModalDraft() {
+  try {
+    const title = (document.getElementById("upTitle")?.value || "").trim();
+    const story = (document.getElementById("upStory")?.value || "").trim();
+    const projectUrl = (document.getElementById("upProjectUrl")?.value || "").trim();
+    if (!title && !story && !projectUrl) {
+      localStorage.removeItem(UPLOAD_DRAFT_KEY);
+      return;
+    }
+    localStorage.setItem(UPLOAD_DRAFT_KEY, JSON.stringify({ title, story, projectUrl, ts: Date.now() }));
+  } catch (_) {}
+}
+
+function loadUploadModalDraft() {
+  try {
+    const raw = localStorage.getItem(UPLOAD_DRAFT_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (!d || typeof d !== "object") return null;
+    const ageMs = Date.now() - Number(d.ts || 0);
+    if (ageMs > 24 * 60 * 60 * 1000) {
+      localStorage.removeItem(UPLOAD_DRAFT_KEY);
+      return null;
+    }
+    if (!String(d.title || "").trim() && !String(d.story || "").trim() && !String(d.projectUrl || "").trim()) {
+      return null;
+    }
+    return {
+      title: String(d.title || ""),
+      story: String(d.story || ""),
+      projectUrl: String(d.projectUrl || ""),
+    };
+  } catch (_) {
+    return null;
+  }
+}
+
+function clearUploadModalDraft(resetInputs = false) {
+  try {
+    localStorage.removeItem(UPLOAD_DRAFT_KEY);
+  } catch (_) {}
+  if (resetInputs) {
+    const t = document.getElementById("upTitle");
+    const s = document.getElementById("upStory");
+    const u = document.getElementById("upProjectUrl");
+    if (t) t.value = "";
+    if (s) s.value = "";
+    if (u) u.value = "";
+    document.getElementById("uploadDraftBanner")?.remove();
+    toast(tr("Draf dihapus.", "Draft cleared."));
   }
 }
 
@@ -4122,11 +4267,23 @@ function enforceAuthGate() {
 
 function closeModal(id, fromPopstate = false) {
   if (id === "authModal" && isAuthLocked()) return;
+  if (id === "confirmActionModal") {
+    _pendingConfirmCallback = null;
+  }
   if (id === "createModal" && typeof UI.videoCompressAbort === "function") {
     UI.videoCompressAbort();
   }
   const el = document.getElementById(id);
   const wasOpen = Boolean(el && el.classList.contains("open"));
+  if (id === "createModal" && wasOpen && !_skipUploadDraftSave) {
+    const storyVal = (document.getElementById("upStory")?.value || "").trim();
+    const titleVal = (document.getElementById("upTitle")?.value || "").trim();
+    if (storyVal.length >= 15 || titleVal.length >= 5) {
+      saveUploadModalDraft();
+      toast(tr("Draf karyamu tersimpan otomatis. Buka lagi lewat + Upload karya.", "Your draft was auto-saved. Reopen anytime via + Upload work."));
+    }
+  }
+  _skipUploadDraftSave = false;
   el?.classList.remove("open");
   _navModalStack = _navModalStack.filter((x) => x !== id);
   if (wasOpen && !fromPopstate && id !== "authModal") {
@@ -4153,10 +4310,27 @@ function backdropClose(event, id) {
 }
 
 document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    const activeEl = document.activeElement;
+    if (activeEl && ["quickStoryText", "upStory", "esStory"].includes(activeEl.id)) {
+      const form = activeEl.closest("form");
+      if (form) {
+        e.preventDefault();
+        if (typeof form.requestSubmit === "function") form.requestSubmit();
+        else form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+      }
+      return;
+    }
+  }
   if (e.key === "Escape") {
     const mp = document.getElementById("mediaPickerModal");
     if (mp?.classList.contains("open")) {
       closeModal("mediaPickerModal");
+      return;
+    }
+    const ca = document.getElementById("confirmActionModal");
+    if (ca?.classList.contains("open")) {
+      closeModal("confirmActionModal");
       return;
     }
     closeProfileMenu();
@@ -4167,6 +4341,17 @@ document.addEventListener("keydown", (e) => {
   } else if (e.key === "/" && !isAuthLocked() && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) {
     e.preventDefault();
     openModal("searchModal");
+  } else if (
+    (e.key === "n" || e.key === "N") &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.altKey &&
+    !isAuthLocked() &&
+    !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName) &&
+    !document.querySelector(".modal-backdrop.open")
+  ) {
+    e.preventDefault();
+    openCreateModal();
   }
 });
 
@@ -5000,15 +5185,11 @@ function updatePageMeta() {
   const metaMap = {
     home: {
       title: "credo* — Progres kecil, cerita besar.",
-      desc: "Platform portofolio visual, AI Diary, dan CV ramah ATS untuk fresh graduate, early-career, & talenta muda Indonesia (21–27 tahun).",
+      desc: "Platform AI Diary progres harian privat dan Bento Showcase personal lintas minat (profesional & hobi) untuk mahasiswa dan kreator muda Indonesia.",
     },
     diary: {
       title: "AI Diary — credo*",
-      desc: "Ceritakan aktivitas harianmu bersama credo* AI, konfirmasi kegiatan nyata ke Daily Logs, dan buat rekap mingguan.",
-    },
-    community: {
-      title: "Komunitas, Get Help & Lomba — credo*",
-      desc: "Temukan teman satu misi, ikuti lomba berhadiah gelar spesial, dan bergabung ke Guild talenta muda di credo*.",
+      desc: "Ceritakan aktivitas harianmu bersama credo* AI, konfirmasi kegiatan nyata ke Daily Logs, dan jaga streak harianmu.",
     },
     titles: {
       title: "Katalog & Misi Title — credo*",
@@ -5535,7 +5716,6 @@ function renderStoryCard(p, opts = {}) {
                 <span class="author-handle">${esc(p.handle)}</span>
                 <span class="post-time">· ${esc(displayTime)}</span>
                 ${p.difficulty ? `<span class="diff-badge ${esc(p.difficulty_cls || "")}">${esc(p.difficulty)}</span>` : ""}
-                ${p.is_get_help ? `<span class="lime-pill">Get Help</span>` : ""}
               </div>
               ${
                 p.pro_title || p.life_title
@@ -5639,11 +5819,6 @@ function renderStoryCard(p, opts = {}) {
             <span>${tr("Bagikan", "Share")}</span>
           </button>
         </div>
-        ${
-          p.is_get_help
-            ? `<button class="btn-ghost" style="padding:5px 10px;font-size:12px;" onclick="switchTab('community'); setCommunityTab('get_help');">${tr("Bantu Misi →", "Help Mission →")}</button>`
-            : ""
-        }
       </div>
 
       ${
@@ -6009,7 +6184,7 @@ async function toggleRepost(showcaseId) {
     await syncSupabaseData();
     renderApp();
   } catch (err) {
-    toast(err.message);
+    toast(friendlyErrorMessage(err));
   }
 }
 
@@ -6095,7 +6270,7 @@ async function confirmHideShowcaseFromScope(showcaseId, scope) {
     renderApp();
   } catch (err) {
     setButtonLoading(btn, false);
-    toast(err.message);
+    toast(friendlyErrorMessage(err));
   } finally {
     stopGlobalLoading();
   }
@@ -6116,7 +6291,7 @@ async function confirmDeleteShowcase(showcaseId) {
     renderApp();
   } catch (err) {
     setButtonLoading(btn, false);
-    toast(err.message);
+    toast(friendlyErrorMessage(err));
   } finally {
     stopGlobalLoading();
   }
@@ -6347,14 +6522,26 @@ async function submitComment(e, showcaseId) {
   }
 }
 
-async function deleteComment(commentId, asAdmin = false) {
+function deleteComment(commentId, asAdmin = false) {
   const user = requireAuthOrPrompt();
   if (!user || !commentId) return;
   const adminMode = Boolean(asAdmin && isCurrentUserAdmin());
+  openConfirmActionModal({
+    title: adminMode ? tr("Hapus Komentar (Admin)?", "Delete Comment (Admin)?") : tr("Hapus Komentar?", "Delete Comment?"),
+    subtitle: tr("Komentar yang dihapus tidak dapat dipulihkan.", "Deleted comments cannot be restored."),
+    message: adminMode
+      ? tr("Yakin ingin menghapus komentar pengguna ini sebagai Admin? Pemilik komentar akan diberi tahu.", "Delete this user's comment as Admin? The author will be notified.")
+      : tr("Yakin ingin menghapus komentarmu ini?", "Are you sure you want to delete your comment?"),
+    confirmLabel: tr("Ya, Hapus", "Yes, Delete"),
+    danger: true,
+    onConfirm: () => executeDeleteComment(commentId, adminMode),
+  });
+}
+
+async function executeDeleteComment(commentId, adminMode = false) {
+  const user = requireAuthOrPrompt();
+  if (!user || !commentId) return;
   const targetComment = SB_POST_COMMENTS.find((c) => String(c.id) === String(commentId)) || null;
-  if (adminMode && !window.confirm(tr("Hapus komentar ini sebagai Admin?", "Delete this comment as Admin?"))) {
-    return;
-  }
   try {
     let query = SB.from("post_comments").delete().eq("id", commentId);
     if (!adminMode) query = query.eq("user_id", user.id);
@@ -6383,7 +6570,7 @@ async function deleteComment(commentId, asAdmin = false) {
     toast(adminMode ? tr("Komentar dihapus oleh Admin.", "Comment deleted by Admin.") : tr("Komentar dihapus.", "Comment deleted."));
     renderApp();
   } catch (err) {
-    toast(err.message);
+    toast(friendlyErrorMessage(err));
   }
 }
 
@@ -6642,7 +6829,7 @@ async function submitQuickShowcase(e) {
     renderApp();
     if (xpRes.leveledUp) showLevelUpModal(xpRes, tr("Beranda", "Home"));
   } catch (err) {
-    toast(err.message);
+    toast(friendlyErrorMessage(err));
     setButtonLoading(btn, false);
   } finally {
     stopGlobalLoading();
@@ -7077,7 +7264,7 @@ async function deleteDailyLog(logId) {
     toast(tr("Daily Log dihapus.", "Daily Log deleted."));
     renderApp();
   } catch (err) {
-    toast(err.message);
+    toast(friendlyErrorMessage(err));
   }
 }
 
@@ -7105,7 +7292,7 @@ async function toggleFollowUser(targetId) {
     await syncSupabaseData();
     renderApp();
   } catch (err) {
-    toast(err.message);
+    toast(friendlyErrorMessage(err));
   }
 }
 
@@ -7133,7 +7320,7 @@ async function toggleLikeProfile(targetId) {
     await syncSupabaseData();
     renderApp();
   } catch (err) {
-    toast(err.message);
+    toast(friendlyErrorMessage(err));
   }
 }
 
@@ -10714,7 +10901,7 @@ async function handleCertImageSelect(e) {
     renderCertAiScanBar();
     toast(tr("Foto sertifikat siap! Klik 'Scan Sertifikat (AI)' untuk isi otomatis.", "Certificate image ready! Click 'Scan Certificate (AI)' to auto-fill."));
   } catch (err) {
-    toast(err.message);
+    toast(friendlyErrorMessage(err));
   }
 }
 
@@ -10780,7 +10967,7 @@ async function submitCertificate(e) {
     toast(tr("Sertifikat berhasil disimpan!", "Certificate saved!"));
     renderApp();
   } catch (err) {
-    toast(err.message);
+    toast(friendlyErrorMessage(err));
   } finally {
     setButtonLoading(submitBtn, false);
     stopGlobalLoading();
@@ -10797,7 +10984,7 @@ async function deleteCertificate(certId) {
     toast(tr("Sertifikat dihapus.", "Certificate deleted."));
     renderApp();
   } catch (err) {
-    toast(err.message);
+    toast(friendlyErrorMessage(err));
   }
 }
 
@@ -10934,7 +11121,7 @@ async function handleAvatarFileSelect(e) {
     renderEditAvatarPreview();
     toast(tr("Foto profil siap disimpan! Klik Simpan Profil.", "Profile photo ready! Click Save Profile."));
   } catch (err) {
-    toast(err.message);
+    toast(friendlyErrorMessage(err));
   }
 }
 
@@ -11029,7 +11216,7 @@ async function submitEditProfile(e) {
     if (err.code === "23505" || String(err.message || "").toLowerCase().includes("username")) {
       toast(tr("Username sudah dipakai pengguna lain, coba ganti yang unik.", "That username is already taken, please choose another."));
     } else {
-      toast(err.message);
+      toast(friendlyErrorMessage(err));
     }
   } finally {
     setButtonLoading(submitBtn, false);
@@ -11507,7 +11694,7 @@ async function submitSaveDailyLog(e) {
     switchTab("home", window.location.pathname);
     if (xpRes.leveledUp) showLevelUpModal(xpRes, "AI Diary");
   } catch (err) {
-    toast(err.message);
+    toast(friendlyErrorMessage(err));
   } finally {
     setButtonLoading(submitBtn, false);
     stopGlobalLoading();
@@ -11711,7 +11898,7 @@ function renderCommunity() {
     </section>
 
     <div class="filter-row">
-      <button class="filter-pill ${UI.communityTab === "get_help" ? "active" : ""}" onclick="setCommunityTab('get_help')">Get Help</button>
+      <button class="filter-pill ${UI.communityTab === "get_help" ? "active" : ""}" onclick="setCommunityTab('get_help')">${tr("Kolaborasi", "Collaborate")}</button>
       <button class="filter-pill ${UI.communityTab === "lomba" ? "active" : ""}" onclick="setCommunityTab('lomba')">Lomba Berhadiah</button>
       <button class="filter-pill ${UI.communityTab === "guild" ? "active" : ""}" onclick="setCommunityTab('guild')">Guild</button>
     </div>
@@ -11753,7 +11940,7 @@ async function submitHelpRequest(e) {
     UI.communityTab = "get_help";
     renderApp();
   } catch (err) {
-    toast(err.message);
+    toast(friendlyErrorMessage(err));
   }
 }
 
@@ -12037,8 +12224,9 @@ async function toggleGuild(guildId) {
 /* ==================== 5. CENTER "+" ACTION MODAL ("Upload Karya" Langsung) ==================== */
 function openCreateModal(prefill = null) {
   const data = prefill && typeof prefill === "object" ? prefill : null;
+  const savedDraft = !data ? loadUploadModalDraft() : null;
   UI.createStep = "portfolio";
-  UI.modalPrefill = data;
+  UI.modalPrefill = data || (savedDraft ? { ...savedDraft, restoredDraft: true } : null);
   const incomingMedia = Array.isArray(data?.media)
     ? data.media.slice(0, MAX_MEDIA_ITEMS).map((m) => ({ type: m.type, url: m.url }))
     : [];
@@ -12637,13 +12825,21 @@ function renderCreateModal() {
   ).slice(0, 6);
 
   body.innerHTML = `
+      ${
+        pf.restoredDraft
+          ? `<div class="draft-restored-banner" id="uploadDraftBanner">
+               <span>${tr("Draf sebelumnya dipulihkan otomatis.", "Previous draft restored automatically.")}</span>
+               <button type="button" class="btn-ghost" style="padding:4px 9px;font-size:11.5px;" onclick="clearUploadModalDraft(true)">${tr("Hapus draf", "Clear draft")}</button>
+             </div>`
+          : ""
+      }
       <form onsubmit="submitModalShowcase(event, 'up')" class="modal-form" autocomplete="off">
         <div class="field">
           <div class="label-row">
             <label for="upTitle">${tr("Judul Karya", "Work Title")}</label>
             <button type="button" class="project-idea-chip" onclick="toggleProjectIdeaPicker()">${tr("Bingung isi apa? Ide Proyek", "Need an idea? Templates")}</button>
           </div>
-          <input id="upTitle" type="text" value="${esc(pf.title || "")}" placeholder="${tr("Contoh: sela. - Mindful money UI/UX Case Study", "e.g. sela. - Mindful money UI/UX Case Study")}" required />
+          <input id="upTitle" type="text" value="${esc(pf.title || "")}" oninput="saveUploadModalDraft()" placeholder="${tr("Contoh: sela. - Mindful money UI/UX Case Study", "e.g. sela. - Mindful money UI/UX Case Study")}" required />
           <div id="projectIdeaPickerWrap" class="project-idea-box" style="display:${UI.showProjectIdeaPicker ? "block" : "none"};">
             <div style="font-size:11.5px;font-weight:700;color:var(--text-primary);">${tr("Pilih template proyek latihan sesuai bidangmu (1 klik):", "Pick a practice project template for your field (1 click):")}</div>
             <div class="project-idea-chips">
@@ -12684,11 +12880,11 @@ function renderCreateModal() {
         </div>
         <div class="field">
           <label for="upStory">${tr("Cerita &amp; Proses Karya", "Story &amp; Process")}</label>
-          <textarea id="upStory" rows="4" placeholder="${tr("Jelaskan masalah, solusi, dan apa yang kamu pelajari...", "Share the problem, solution, and what you learned...")}" required>${esc(pf.story || "")}</textarea>
+          <textarea id="upStory" rows="4" oninput="saveUploadModalDraft()" placeholder="${tr("Jelaskan masalah, solusi, dan apa yang kamu pelajari...", "Share the problem, solution, and what you learned...")}" required>${esc(pf.story || "")}</textarea>
         </div>
         <div class="field">
           <label for="upProjectUrl" id="upProjectUrlLabel">${tr("Link Proyek / Repo / Demo", "Project / Repo / Demo Link")}</label>
-          <input id="upProjectUrl" type="text" placeholder="https://github.com/username/project" />
+          <input id="upProjectUrl" type="text" value="${esc(pf.projectUrl || "")}" oninput="saveUploadModalDraft()" placeholder="https://github.com/username/project" />
         </div>
         <div class="field">
           <label for="upCoAuthors">${tr("Tag Teman / Co-Author", "Tag Teammates / Co-Authors")}</label>
@@ -12872,12 +13068,14 @@ async function submitModalShowcase(e, prefix) {
     }
     UI.modalAttachedFileUrl = "";
     UI.modalAttachedFileName = "";
+    clearUploadModalDraft(false);
+    _skipUploadDraftSave = true;
     closeModal("createModal");
     toast(formatPostActionToast(tr(`Tersimpan! +${xpRes.xpAdded} XP (${UI.modalDifficulty})`, `Saved! +${xpRes.xpAdded} XP (${UI.modalDifficulty})`), xpRes, CURRENT_SESSION?.user?.id));
     switchTab("home", window.location.pathname);
     if (xpRes.leveledUp) showLevelUpModal(xpRes, "Showcase");
   } catch (err) {
-    toast(err.message);
+    toast(friendlyErrorMessage(err));
   } finally {
     setButtonLoading(submitBtn, false);
     stopGlobalLoading();
@@ -13381,7 +13579,7 @@ async function equipTitleDirect(type, titleName) {
     toast(tr(`Gelar "${titleName}" berhasil dipasang!`, `Title "${titleName}" equipped!`));
     renderApp();
   } catch (err) {
-    toast(err.message);
+    toast(friendlyErrorMessage(err));
   }
 }
 
@@ -15345,10 +15543,16 @@ async function submitAdminBanToggle(e, targetUserId, shouldBan, reportId = "") {
   }
 }
 
-async function adminQuickUnbanUser(targetUserId) {
+function adminQuickUnbanUser(targetUserId) {
   if (!isCurrentUserAdmin()) return;
-  if (!window.confirm(tr("Buka blokir akun pengguna ini?", "Unban this user account?"))) return;
-  await submitAdminBanToggle(null, targetUserId, false, "");
+  openConfirmActionModal({
+    title: tr("Buka Blokir Akun?", "Unban Account?"),
+    subtitle: tr("Pengguna akan dapat kembali memposting, berkomentar, dan berinteraksi.", "The user will be able to post, comment, and interact again."),
+    message: tr("Yakin ingin membuka blokir akun pengguna ini?", "Are you sure you want to lift this user's suspension?"),
+    confirmLabel: tr("Ya, Buka Blokir", "Yes, Unban"),
+    danger: false,
+    onConfirm: () => submitAdminBanToggle(null, targetUserId, false, ""),
+  });
 }
 
 async function adminUpdateReportStatus(reportId, nextStatus) {

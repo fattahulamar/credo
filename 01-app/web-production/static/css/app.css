@@ -7960,3 +7960,40 @@ button.is-loading {
 .admin-top-post-row:hover {
   border-color: #A74B31;
 }
+
+
+/* ==================== v51: HEURISTIC EVALUATION POLISH (H1-H10) ==================== */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #DF7B5E !important;
+  outline-offset: 2px;
+}
+
+.mobile-guide-btn {
+  display: inline-flex;
+}
+
+@media (min-width: 900px) {
+  .mobile-guide-btn {
+    display: none !important;
+  }
+}
+
+.draft-restored-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(167, 75, 49, 0.42);
+  background: rgba(167, 75, 49, 0.1);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+}
